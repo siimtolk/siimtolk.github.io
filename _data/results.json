@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-28 10:15 UTC",
+ "generated": "2026-11-28 20:22 UTC",
  "suite": "2026-10-18",
  "graded_cases": 246,
  "older_suite_runs": 0,
@@ -178,11 +178,8 @@
     246
    ],
    "pct": 99.2,
-   "graded_all": [
-    333,
-    339
-   ],
-   "pct_all": 98.2,
+   "graded_all": null,
+   "pct_all": null,
    "estonian": [
     36,
     45
@@ -274,11 +271,8 @@
     246
    ],
    "pct": 97.2,
-   "graded_all": [
-    323,
-    339
-   ],
-   "pct_all": 95.3,
+   "graded_all": null,
+   "pct_all": null,
    "estonian": [
     37,
     45
@@ -370,11 +364,8 @@
     246
    ],
    "pct": 97.2,
-   "graded_all": [
-    487,
-    600
-   ],
-   "pct_all": 81.2,
+   "graded_all": null,
+   "pct_all": null,
    "estonian": [
     41,
     45
@@ -482,11 +473,8 @@
     246
    ],
    "pct": 98.8,
-   "graded_all": [
-    504,
-    600
-   ],
-   "pct_all": 84.0,
+   "graded_all": null,
+   "pct_all": null,
    "estonian": [
     39,
     45
@@ -594,11 +582,8 @@
     246
    ],
    "pct": 100.0,
-   "graded_all": [
-    501,
-    600
-   ],
-   "pct_all": 83.5,
+   "graded_all": null,
+   "pct_all": null,
    "estonian": [
     36,
     45
@@ -706,11 +691,8 @@
     246
    ],
    "pct": 98.4,
-   "graded_all": [
-    489,
-    600
-   ],
-   "pct_all": 81.5,
+   "graded_all": null,
+   "pct_all": null,
    "estonian": [
     39,
     45
@@ -818,11 +800,8 @@
     246
    ],
    "pct": 98.8,
-   "graded_all": [
-    504,
-    600
-   ],
-   "pct_all": 84.0,
+   "graded_all": null,
+   "pct_all": null,
    "estonian": [
     38,
     45
@@ -3371,9 +3350,9 @@
    "key": "qwen3.8-27b-rvn_iq4xs_2gpu_128k",
    "label": "qwen3.8-27b-rvn_iq4xs_2gpu_128k_suite2026-10-18_b11707",
    "url": "https://huggingface.co/0bserverx/Qwen3.8-27B-Heretic-Abliterated-Uncensored-GGUF",
-   "name": "llama.cpp · Qwen3.8-27B RVN (production) · IQ4_XS · Heretic ARA · 0bserverx",
-   "short": "Qwen3.8-27B RVN (production)",
-   "title": "Qwen3.8-27B RVN (production)",
+   "name": "llama.cpp · Qwen3.8-27B RVN · IQ4_XS · Heretic ARA · 0bserverx",
+   "short": "Qwen3.8-27B RVN",
+   "title": "Qwen3.8-27B RVN",
    "backend": "llama.cpp",
    "traits": "IQ4_XS · Heretic ARA · 0bserverx",
    "kind": "dense",
@@ -3572,9 +3551,9 @@
    "key": "qwen3.8-27b-rvn_iq4xs_2gpu_128k",
    "label": "qwen3.8-27b-rvn_iq4xs_2gpu_128k_suite2026-10-18",
    "url": "https://huggingface.co/0bserverx/Qwen3.8-27B-Heretic-Abliterated-Uncensored-GGUF",
-   "name": "llama.cpp · Qwen3.8-27B RVN (production) · IQ4_XS · Heretic ARA · 0bserverx",
-   "short": "Qwen3.8-27B RVN (production)",
-   "title": "Qwen3.8-27B RVN (production)",
+   "name": "llama.cpp · Qwen3.8-27B RVN · IQ4_XS · Heretic ARA · 0bserverx",
+   "short": "Qwen3.8-27B RVN",
+   "title": "Qwen3.8-27B RVN",
    "backend": "llama.cpp",
    "traits": "IQ4_XS · Heretic ARA · 0bserverx",
    "kind": "dense",
