@@ -10,7 +10,7 @@ description: Updated automatically after each benchmark run.
 
   {% assign full = d.models | where: "latest", true | where_exp: "m", "m.graded_all" %}{% assign prod = d.models | where_exp: "m", "m.production" | first %}
   <details class="r-info">
-    <summary>About these tests: what is measured, the hardware, how to read the numbers</summary>
+    <summary>About these tests · what is measured, the hardware, how to read the numbers</summary>
     <ul>
       <li><strong>The test.</strong> {{ d.graded_cases }} graded runs modelled on what my assistant really does (suite version {{ d.suite }}): tool use, agent tasks, reasoning, extraction, code, hard long-context tasks, following instructions and judging. That is the <strong>Grade (core)</strong> score. Since 2026-10-27 four newer tests sit beside it: robustness, long agent tasks in a sandbox, free Estonian text, and replays of my own assistant's real traffic (those cases stay private, only the score is published). Core plus these four is <strong>Grade (all)</strong>{% if full.size > 0 %}, {{ full.first.graded_all[1] }} runs{% endif %}. <a href="{{ '/articles/llm-testing-overnight/' | relative_url }}">How the suite works</a>.</li>
       <li><strong>The hardware.</strong> Two RTX 5060 Ti (16 GB each), each setup served the way my everyday assistant uses it: two conversations of up to 128k tokens at once, with llama.cpp, vLLM or capy-flash. <span class="r-star">★</span> marks production, the model my assistant runs every day{% if prod %}, now {{ prod.short }}{% endif %}. Last update {{ d.generated }}.</li>
@@ -73,7 +73,7 @@ description: Updated automatically after each benchmark run.
   $('tiles').innerHTML = [
     ['Setups tested', P.length, 'on suite ' + D.suite, ''],
     ['Latest result', newest.short, f1(newest.pct) + '% quality · ' + f1(newest.prose) + ' TPS', 'tested ' + newest.date],
-    ['Production (my baseline)', '<span class="r-star">★</span> ' + prod.short, f1(prod.pct) + '% quality · ' + f1(prod.prose) + ' TPS', 'the model I run every day'],
+    ['Production (my baseline)', '<span class="r-star">★</span> ' + prod.short, 'Grade (core) ' + f1(prod.pct) + '%<br>Grade (all) ' + (prod.pct_all == null ? '–' : f1(prod.pct_all) + '%'), f1(prod.prose) + ' TPS · the model I run every day'],
     ['Highest quality', bestQ.short, f1(bestQ.pct) + '% of graded runs passed', f1(bestQ.prose) + ' TPS'],
     ['Fastest', bestS.short, f1(bestS.prose) + ' TPS prose', f1(bestS.pct) + '% quality']
   ].map(function (t, i) { return '<div class="r-tile' + (i === 0 ? ' r-count' : '') + '"><div class="r-k">' + t[0] + '</div><div class="r-v">' + t[1] + '</div><div class="r-s">' + t[2] + '</div><div class="r-s r-s2">' + t[3] + '</div></div>'; }).join('');
