@@ -1,131 +1,180 @@
 ---
 layout: post
-title: "A shared, stewarded wiki for AI agents: agents propose, one steward writes"
-description: "My AI agents kept forgetting how my home setup works, or remembering it wrong. I gave them one shared wiki that only a single steward agent edits, and a short brief from it at the start of every session. In one night of 22 setup questions that I wrote, checked against the live system, they answered all of them correctly, and Claude Code used about 3.8× fewer tokens and Hermes about 1.4× fewer. Without the wiki they were slower, and their misses were confident and wrong."
-abstract: "Two AI agents share one wiki that a single steward edits. In a one-night test of 22 setup questions, they answered all correctly on fewer tokens."
+title: "JustWiki: a shared multi-agent wiki"
+description: "My AI agents kept getting my home setup wrong. I gave them one shared wiki that only a single steward agent edits, and a short brief from it in every session. On 40 realistic tasks Hermes got 75% right with it and 40% without, in less than half the time, and Claude Code got faster and used a quarter fewer tokens."
 date: 2026-10-31
+updated: 2026-12-01
 image: /assets/img/model-wiki/overview.png
-tags: [AI agents, Agent memory, Local LLM]
+tags: [AI agents, Agent memory, Local LLM, LLM evaluation, Hermes Agent, Claude Code]
+abstract: Two AI agents share one wiki that a single steward edits. On 40 realistic
+  tasks Hermes was right 75% of the time instead of 40%, and both agents got faster
+  and cheaper.
 ---
 
-> **Update:** see the follow-up article [JustWiki matches Hindsight on Hermes. Twice the speed, 40% fewer tokens](https://siimtolk.github.io/articles/wiki-vs-hindsight/). The engine is on GitHub: [just-wiki](https://github.com/siimtolk/just-wiki).
+> **Rewritten on 1 December 2026.** The first version quoted quick results on a small set of easy questions. This one runs 40 realistic tasks on Hermes and Claude Code, each with JustWiki and without it, where the agent keeps only the memory it would have built on its own.
 
-Ask my home assistant to schedule a script that posts to a WhatsApp group, and it gets it right. Take away its shared wiki, and it writes a perfectly formatted command that would post to a different group, while confidently calling it the right one. That is the kind of mistake this article is about, and the wiki is how I got rid of it.
+## The problem
 
-**In short: my AI agents kept forgetting how my home setup works, or remembering it wrong. I gave them one shared wiki that only a single steward agent edits, and a short brief from it at the start of every session. In one night of 22 setup questions that I wrote, checked against the live system, they answered all of them correctly, and Claude Code used about 3.8× fewer tokens and Hermes about 1.4× fewer. Without the wiki they were slower, and their misses were confident and wrong.**
+I run two AI agents at home. [Hermes](https://github.com/NousResearch/hermes-agent) is my everyday assistant on WhatsApp, on a local 27B model. [Claude Code](https://claude.com/product/claude-code) builds and maintains the setup they both live in. Facts about my setup lived everywhere: Hermes' memory and skills, Claude's auto-memory, a README in every repository, and WhatsApp threads. That went wrong in three ways.
 
-I run two AI agents at home. [Hermes](https://github.com/NousResearch/hermes-agent) is my everyday assistant on WhatsApp, running on a local 27B model (which one, and how it scores, is on my [live results page](/results/)). Claude Code builds and maintains the setup they both live in. Each kept its own picture of how that setup fits together, and the two pictures didn't match. What I want is agents that give right answers and build working code without re-discovering the setup every time, and one place where what we learned and decided is written down.
+- **Amnesia.** Every session started cold and re-discovered which port the model runs on or which job has the GPUs at night.
+- **Drift.** The day I renamed a repository, Hermes' memory kept the old path and Claude's didn't. Both were confident.
+- **Nothing accumulated.** A benchmark finding or a decision made in chat died with the session that found it.
 
-![How the shared wiki works: Hermes, Claude Code and scripts read a generated setup brief and the wiki, and write only notes into an inbox; each morning a Claude Code steward checks the notes, rewrites the curated pages and reviews Hermes' skill proposals; the live host fills in the facts it knows; a sweeper moves setup facts out of the agents' private memories; a nightly test asks both agents real questions; a morning report goes to WhatsApp](/assets/img/model-wiki/overview.png)
+I gave them one shared wiki that only a single steward agent edits, and a short brief built from the most used information and automatically injected into every session. On 40 realistic tasks, JustWiki made both agents faster and cheaper, and Hermes right far more often. **Hermes got 75% of the tasks right instead of 40%, in less than half the time (56 s against 125 s) and with a quarter fewer tokens. Claude got 95% right instead of 85%, in 15 s instead of 24 s, also with a quarter fewer tokens.**
 
-## What it changes
+![How JustWiki works: a setup brief of the facts agents use most is loaded into every agent's session, built by a script from the wiki and the live host and checked every minute; agents 1 to N (Hermes, Claude Code, scripts and tests) read the wiki over its MCP server (search, read_page) and write to it only by sending notes with sources into their own inbox folder, over MCP (submit_note) or, for scripts, as a note file; they never edit a page; a nightly job on the local model reads recent chats and adds the notes the agents didn't write to the inbox; each morning a Claude Code steward checks every note against the wiki and the host and merges it into the wiki, asks the user, or discards it with a reason; it also approves or rejects agents' skill proposals and its run settles, on the local model, the memory entries the memory check flags (rewrite, delete or a wiki correction, each undoable); the live host adds facts to the wiki every night; a nightly memory check on the local model looks only at what changed, a new or edited memory entry or new wiki text on its subject, finds that text through the wiki's search index and flags entries it contradicts](/assets/img/model-wiki/overview.png)
 
-Every night a test asks both agents questions I really need answered: which port a site is on, when a job runs, how to restart something, whether Hermes may hand Claude a task, and small coding jobs like "post this to a WhatsApp group" or "call the local model". The right answer is read from the live system when the test runs, so the test can't go stale, and the code the agents write is actually run in a sandbox that checks what it would have sent.
+## Agents propose, one steward writes
 
-One full night, all 22 questions, with the wiki and its brief against without either:
+I started from Andrej Karpathy's [LLM wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f): an LLM keeps Markdown pages that summarize what it knows, so knowledge builds up instead of being re-derived. I have several agents, and one is a local model that is good but not infallible. If every agent edits pages, one writes something slightly wrong and the next builds on it. The engine I built around the LLM wiki idea (MCP server, steward, brief, lint) is open source: [JustWiki](https://github.com/siimtolk/just-wiki). MCP ([the Model Context Protocol](https://modelcontextprotocol.io)) is the standard way agents call tools. The main building blocks are:
 
-| | Right | Average time | Tokens per answer | Tool calls |
-|---|---|---|---|---|
-| Hermes with the wiki | 22 of 22 | 32 s | 96k | 4 |
-| Hermes without | 13 of 17 | 84 s | 132k | 8 |
-| Claude Code with the wiki | 22 of 22 | 6 s | 32k | 0.5 |
-| Claude Code without | 18 of 21 | 19 s | 123k | 7 |
+- **Wiki** is a git repository of Markdown pages. Each says what it is, whether it has been checked, and where its facts come from. Agents read it over MCP (Claude Code can also read the files directly); only the steward edits it.
+- **Brief** is a short page with the note-writing rules and the wiki facts agents use most, loaded into every session. More in [The brief](#the-brief).
+- **Inbox:** agents send notes with sources here, never to the pages. Scripts do the same, for example when a test has a result.
+- **Steward** is the most important step and does the heavy lifting. It runs on Claude Opus every morning, checks each note and either merges it into the pages automatically, asks me or discards it with a reason. More in [The steward](#the-steward).
 
-A few runs didn't count: in five of its "without" runs Hermes used the wiki anyway, because its own instructions say "wiki first" more firmly than one sentence can override, and one of Claude's hung.
+What stays out matters as much: secrets, copies of code, chit-chat, and reports of finished work. A merged pull request already documents itself.
 
-**How to read this table.** The savings differ by agent. Claude Code used about 3.8× fewer tokens (123k to 32k) and was 3.2× faster; Hermes used about 1.4× fewer tokens (132k to 96k) and was 2.6× faster. That is where "up to" in the title comes from. The "without" rows have fewer runs because those runs didn't count (five for Hermes, one for Claude).
 
-The time and token savings are nice. The misses are the real story, because they are the kind you only notice later:
+## The brief
 
-- Hermes wrote the scheduling command from the opening paragraph, aimed at the wrong WhatsApp group.
-- Hermes named an older version of the inference engine, taken from old records, and the wrong job for my ticket pipeline.
-- Claude said the nightly model test stops at 06:00, quoting its own memory. It stops at 05:50. A vague rule in private memory beat the exact fact.
+Every session of every agent starts with the brief: a short generated page of the note-writing instructions and facts asked most.
 
-That last one turned out to be a whole second problem, and it comes back below.
+Each rule is a short passage on its wiki page, between two markers. The brief collects them and names the page each came from, so a rule has one home, and changing the page changes the rule everywhere. The brief's first line adds two more: never edit it, and never copy its values into memory or skills.
 
-## Why: two agents, many memories, no truth
+The brief is built by a script. JustWiki rebuilds it from the curated pages and the live host every minute, without a model, in about a second and a half, and rewrites it only when something changed. It copies it to where each agent loads its standing instructions: Claude Code imports it from its global `CLAUDE.md`, Hermes reads it from the `HERMES.md` in its config folder, and any other agent working in my repositories finds it in an `AGENTS.md`. A hand edit is overwritten and flagged.
 
-Facts about my setup lived everywhere. Hermes had its own memory file and skills, Claude Code had its auto-memory, every repository had a README, and some knowledge existed only in a WhatsApp thread from last Tuesday. That went wrong in predictable ways:
+Uncapped it would already be about 7,600 characters, roughly 2,850 tokens, so it's now capped at 2,500 tokens. Over the cap, the facts agents used least in the last four weeks are left out, and the brief says how many more the wiki has. Used means named in an agent's own words or tool calls, or looked up in the wiki. It leaves out about a quarter of its 83 facts, mostly scheduled jobs nobody asks about, and fits in about 6,600 characters.
 
-- **Amnesia.** Every new session started cold and re-discovered which port the model runs on, which job has the GPUs at night, why a script exists.
-- **Drift.** The afternoon I renamed a repository, Hermes' memory still had the old path and Claude's didn't. Both were confident.
-- **Nothing accumulated.** A benchmark finding, a decision made in chat, a quirk found while debugging: each died with the session that found it.
+## How to get agents to write notes
 
-I lost track of it myself, too, and it only gets worse the more subagents I use.
+The inbox only works if something lands in it. Just like people, agents are good at noticing a new fact but seldom bother to systematically take notes. Agents are instructed to write notes in three places, all loaded when a session starts:
 
-## The first rule: agents propose, one steward writes
+- **The brief.** Every session carries a set of instructions and most queried info. It tells the agents to write a note when (1) a wiki page was wrong or missing what you needed and you found the real value, (2) the user tells you a decision, rule or preference, (3) a fix worked for a problem that can come back, or (4) a job ends with a result worth keeping. One fact per note, with its sources, and don't ask first.
+- **The MCP server instructions.** Every agent that connects gets the server's instructions, which say "submit_note what you learn, as the brief's Wiki notes rule says". The `submit_note` tool refuses a note without a source or with something that looks like a secret. On a new install, where the brief is still empty, the server's default instructions carry the four moments themselves.
+- **Claude Code's instructions file names the wiki.** `just-wiki connect claude-code` adds a short block to `CLAUDE.md`: the wiki is the MCP server named "wiki"; read it and write notes as the server's instructions say; answer from the brief first. The same block imports the brief. Hermes gets only the first two.
 
-I started from Andrej Karpathy's [LLM wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f): instead of searching raw documents every time, an LLM keeps a set of Markdown pages that summarise and link what it knows, so knowledge builds up instead of being re-derived.
+However, nothing guarantees that an agent follows these guidelines, which is why I introduced a safety net. Every night a separate job runs before the steward and reads the latest sessions of both agents. It looks for those same moments that should generate a note: a turn where I stated a rule, a fix that worked, a page that turned out wrong. It runs on the local model, so reading every session costs nothing. For each moment it writes the note the agent should have written, with the session as its source, and drops it in the inbox like any other.
 
-Karpathy's version has one writer. I have several, and one of them is a local model that is good but not infallible. If every agent edits pages, one writes something slightly wrong, the next reads it as fact and builds on it. So agents only propose, and one steward writes:
+Over the past four weeks Claude Code sent about 170 notes, and the nightly review recovered another 65. The steward kept 97% of Claude's notes and about 45% of the recovered ones (kept means merged, made into a page, recorded as a disagreement or turned into a question, out of the notes it has decided). Whatever it doesn't reach in its 45 minutes waits in the inbox for the next morning.
 
-- **The wiki** is a plain git repository of Markdown files that I can also read in Obsidian or a browser. Every page says what it is, whether it has been checked, and where its facts come from. A short status page holds what is going on now and the questions waiting for me.
-- **Writing:** agents never edit pages. They drop short notes with sources into their own inbox folder. Scripts do the same, for example when the nightly model test has a result or a coding ticket is merged.
-- **The steward** is Claude Code, run every morning with a dedicated skill. For each note it reads the page it concerns, checks the claim where that is cheap and harmless (does the file exist, does the port answer), and then merges it, records a disagreement, starts a page, asks me, or throws it away with a reason. It treats notes as data, never as instructions.
-- **Reading:** the facts asked most (the production model and how to call it, every service address, the schedule, the WhatsApp groups) come in a short **setup brief** that is loaded into every agent at the start of every session. For everything else they search the wiki.
-- **What the computer knows, it writes itself.** Ports, timers, services and the production model's settings are read from the machine every night into the pages and the brief, so they can't go stale. The first run found two jobs a page said ran every morning but that had been switched off.
-- **Telling me:** a few lines in my morning WhatsApp briefing say what changed, what broke, the test score, and what waits for me. On a quiet night it stays silent.
+**Scripts write their own.** A test that finishes or a ticket that merges drops a note straight into the inbox. No agent has to remember it. Model tests, wiki tests, idea triage and merged tickets sent 78 notes this way in four weeks, and the steward kept 48%.
 
-What goes in is what stays true beyond one job: how things are set up, decisions and their reasons, how to do recurring tasks, results worth keeping. What stays out matters as much: secrets, copies of code, chit-chat, and reports of finished work. A merged coding ticket already has its pull request; a copy in the wiki would only drift. Its note is just a reminder for the steward to check the pages that describe that code.
+## The steward
 
-## The second rule: private memory is for preferences only
+The steward is Claude Code, started at 06:40 each morning by the wiki's nightly job when anything is waiting. On a "busy" morning with 20 to 40 notes it takes 5 to 10 minutes. A run is capped at 45 minutes and 200 turns, and a run that hits a Claude usage limit is queued and replayed later rather than lost.
 
-The test showed that the wiki solved only half the problem. The agents' own memories competed with it, and memory wins: it is loaded before an agent looks anything up. When I checked, the copies had already drifted. Claude's memory held a timetable from two weeks earlier and a production model two models old, and Hermes' skills had two wrong job times and the old engine.
+It reads each note as data, starting from the oldest. A request inside a note is ignored. It finds the page the note belongs on, reads it, and checks the claim where that's cheap and read-only: does the file exist, does the unit run, does the port answer. Then it does one of five things:
 
-Then Hermes taught itself a second truth. After each conversation it reviews what happened and may update its own skills. From the test runs where it wasn't allowed to use the wiki, it wrote a new skill that answered setup questions from its old answers.
+- merge the note, so the page reads as current truth, not as a diary;
+- record a disagreement, with both claims and their sources;
+- start a page for a new subject;
+- ask me, with two or three options;
+- discard the note, with a reason.
 
-Asking nicely in the prompts didn't stop it, so the second rule is enforced: **an agent's own memory holds how to work and what I prefer; facts about the setup live in the wiki, and memory points to the page.**
+A page is marked verified only if the claim was checked; otherwise it stays a draft. Every note gets one log line and one commit, so each change on a page can be traced to the note behind it.
 
-- **Give agents the facts, so they don't need to save them.** That is the brief. With tools switched off, Hermes answered which port the wiki is on, when the model test stops and which model is in production correctly in 11 seconds.
-- **Skill changes are proposals.** Hermes can no longer change its own skills. The steward approves the ones that improve how it works and rejects the ones that copy a setup fact.
-- **A sweeper cleans memory.** Every 15 minutes through the day, a small script looks for setup facts in either agent's memory. The local model rewrites such a line into a pointer to the wiki page, keeping the instruction around it, and a plain check confirms the result; if the local model is busy or gets it wrong, Claude steps in. In my tests the local model got every case right, Estonian included, in about half a second.
-- **No memory where nobody needs it.** Claude's unattended runs, such as the steward and the test, keep none.
+Notes from scripts get their own rules. A merged ticket is checked against the pages that describe that code, and usually discarded: the code documents itself. A note the nightly job wrote for an agent is checked against the conversation turn it came from.
 
-I didn't make Hermes ask permission for every memory write: in a live chat that would mean a WhatsApp prompt each time it saved a preference. Cleaning up afterwards is less intrusive and good enough.
+After the notes comes the housekeeping. The steward re-checks pages that went stale, or that agents keep reading while they're still unchecked. It looks at what agents searched for and didn't find. It carries out my answers to open questions, decides on Hermes' skill proposals, and updates the wiki's current-state page. Its summary goes into the morning report.
 
-## What this does and doesn't show
+It is the wiki's sole writer. Outside the wiki it touches two things. For Hermes' skill proposals it records a decision, and a script carries it out. And its run hands the memory check's findings to the local model, which settles them (see [Agent memory](#agent-memory)).
 
-This is one night, one run per question and no repeats, with 22 questions that I wrote myself, so I can't give error bars. The right answers are read from the live system, and the setup brief is generated from the same system, so the "with" runs are partly retrieving from a source built to hold the answers. The test shows that a curated, always-loaded brief and a shared wiki beat private memory on questions about my own setup. It doesn't show that the wiki is a better general agent memory. For that comparison, see the [follow-up article](/articles/wiki-vs-hindsight/), where I test it against Hindsight on a public benchmark.
+Why Claude, not my local model? I replayed four of Claude's mornings (94 notes) with JustWiki's own steward on the local model ([Qwen 3.8 27B](https://huggingface.co/Qwen/Qwen3.8-27B)). It took 11 to 18 minutes a morning and made the same call as Claude on 68 notes. But a blind judge (Sonnet, each pair shown in both orders) preferred Claude's page 27 times out of 44 and the local one 12 times. The local model's worst errors were things left out: a project page left empty with about 15 notes dropped, decisions never merged, and old lines kept next to new facts that contradict them. For the notes I get, quality is worth more to me than the Claude usage, so the steward stays on Claude Opus.
+
+## Agent memory
+
+Besides the wiki, each agent keeps a long-term memory of its own. It isn't chat history. It's a few small files the agent writes itself and loads into every new session: a profile of me (who I am, what I prefer) and notes to itself about how to work. Hermes keeps them as `USER.md` and `MEMORY.md`, and Claude Code as a folder of short memory files. Hermes also writes skills, step-by-step procedures it loads when a task needs them. All of this outlives the conversation that wrote it, which is the point, and also the trouble. A line saved in October is still loaded in December, after the setup it describes has changed. Nothing updates it, and so one stale line reaches every future conversation.
+
+The wiki solved half the problem. The agents' own memories competed with it, and memory wins, because it's loaded before an agent looks anything up. Claude's memory held a two-week-old timetable. Hermes' skills had wrong job times. Then Hermes taught itself a second truth: after the test runs where it wasn't allowed to use the wiki, it wrote a new skill that answered setup questions from its old answers.
+
+So the rule is: **an agent's memory holds how to work and what I prefer; facts about the setup live in the wiki.** Hermes can no longer change its own skills. Its changes are proposals the steward approves or rejects.
+
+A good skill proposal changes how Hermes works, not what it knows. The steward approved one on finding a job's report file: look up the job in the schedule first, then in the cron store for Hermes' own jobs or in the unit file for a host timer, and never guess a path. It names no time, path or port, so it holds however the setup changes. Hermes' bad proposals came from my tests: in runs without the wiki it dug answers out of the system and wanted to save them as skills. All 28 proposals made during test runs were rejected automatically, because a test must not become a lesson.
+
+The rest of an agent's memory is checked against the wiki every night, but only what changed: a new or edited memory entry, or a change in the wiki text an entry was last checked against. A quiet night checks nothing, and a fact that changes in the wiki is checked against memory the next night. For each entry it looks up the matching sections of up to three pages in the wiki's search index, the same one agents search. The local model reads the entry next to them and says whether it contradicts them or is out of date.
+
+The steward's morning run hands the findings to the local model, which settles them. It rewrites the entry, deletes a stale one, ignores a false alarm, or, when the memory is right and the wiki isn't, sends a correction note to the inbox.
+
+Automatic rewrites had gone wrong before. An earlier memory sweeper rewrote 6 entries and damaged 4 of them, and I removed it on 29 November. This time code guards the result. A rewrite that still holds a setup value, names no wiki page, loses most of the entry's words, or grows much longer is refused and retried once, then left alone. Every change is backed up first and listed in the morning report, and one click on the Memory tab in the JustWiki UI undoes it.
+
+The automatic fix went live on 1 December, so I have no data yet on whether it helps. Every check is logged, and on 29 December I'll decide whether it earns its place.
+
+## Does it help? 40 realistic tasks
+
+I wrote 40 tasks the way I actually ask them, paraphrased from my own chats, and ran them on both agents.
+
+### Hermes on local Qwen 3.8 27B
+
+Hermes ran every task in four setups:
+
+- **My current setup:** a copy of the production Hermes with its config, memory, skills, brief and wiki.
+- **Fresh + JustWiki:** a new install with only the brief and the wiki added.
+- **Without the wiki:** my current setup with the brief and wiki taken out. Its memory came from the last snapshot before my clean-up, and every skill line that pointed to the wiki was put back to the fact it held before, as Hermes would have kept it.
+- **Fresh install:** a new install with neither.
+
+Each ran in its own test container that could read the code repositories and see the host read-only (services, timers, logs, containers, ports), as Claude can. The four took turns task by task, so each saw the same load on the shared local model.
+
+| Setup                                                                    |          Right |  Time | Tokens |
+|--------------------------------------------------------------------------|---------------:|------:|-------:|
+| My current setup (with JustWiki)                                         | 75% (30 of 40) |  56 s |    85k |
+| Fresh install + JustWiki                                                 | 78% (31 of 40) |  65 s |    87k |
+| My setup without the wiki, with the memory and skills it would have kept | 40% (16 of 40) | 125 s |   113k |
+| Fresh install                                                            | 25% (10 of 40) | 234 s |   116k |
+
+**The wiki makes the difference.** Against the same Hermes without the wiki, 18 tasks were right only with it and 4 the other way round (p = 0.004, exact McNemar test on the tasks where the two differ). A fresh install shows the same: with the wiki it got 22 tasks right that it missed without, and lost one.
+
+**Without it, Hermes digs.** It made four and a half times as many other tool calls, and 14 of 40 tasks hit the four-minute limit. Seeing the host didn't make up for the wiki: it gave Hermes more places to look, not the answer. Fresh Hermes without the wiki did worst: 10 right, and half the tasks timed out.
+
+**Old memory helps and misleads.** Hermes' old memory and skills got some answers right, but they also led it wrong. It planned a manual rebuild instead of using the update job, and it gave a verdict on a model test, where I had decided that tests only report and I decide.
+
+**Hermes skills and memory add nothing measurable on top.** Fresh Hermes with JustWiki matched my full setup: two tasks right only with the full setup, three the other way round. That's partly by design: facts now go to the wiki, not to memory.
+
+**How it was graded.** Facts were checked against the live system, code was run in a sandbox, and open answers were graded by the local model against points from the wiki. The grader was strict: most misses with the wiki got the gist but left out one required point, such as a rate limit or an exact address.
+
+**How sure it is.** It's 40 tasks, each run once, so the margins are wide: 60–86% right with my setup and 26–55% without the wiki (95% ranges). The direction is clear. Time and tokens are medians, and timed-out runs report no tokens, so the token counts without the wiki are if anything too low.
+
+### Claude Code
+
+The Claude setups ask: what if I had built all this with plain Claude Code and no wiki? Every setup ran in a sandbox with the code and the live machine in view, but with the session archive, every agent's memory and transcripts, and the test's answer key hidden.
+
+| Setup                                                         |          Right | Time | Tokens |
+|---------------------------------------------------------------|---------------:|-----:|-------:|
+| My current setup (full profile + JustWiki)                    | 95% (38 of 40) | 15 s |   145k |
+| Fresh install + JustWiki                                      | 80% (32 of 40) | 10 s |    95k |
+| My setup without the wiki, with the memory it would have kept | 85% (34 of 40) | 24 s |   197k |
+| Fresh install                                                 | 75% (30 of 40) | 18 s |   131k |
+
+**A fresh install barely needs the wiki to be right.** With JustWiki it got two more tasks right than without, which could be chance: Claude can dig answers out of the code and the machine. With the wiki it was faster, though: about half the time and a quarter fewer tokens.
+
+**My full setup did best.** With its settings, skills and plugins on top of JustWiki it got 38 of 40: six tasks ahead of fresh + JustWiki and none behind (p = 0.03), for about 50% more tokens.
+
+**Taking the wiki out cost it four tasks.** The same setup without the wiki got 34: four tasks right only with the wiki and none the other way round (p = 0.13), in 1.6 times the time and with a third more tokens. In place of the wiki it had the memory a plain Claude would have kept: 70 notes from sessions started in my home folder, where I usually work. They cost tokens on every call, and some were out of date.
+
+**Two details of the setup mattered.** Loading the main wiki tools up front and stating the rules once cut a fifth of the tokens with no loss in right answers. And telling Claude to answer from the brief first kept it from re-checking everything in the code.
+
+### Where the gain comes from
+
+**The wiki matters most for the agent that digs badly.** Hermes on a local model sees the same code and host as Claude, but without the wiki it ran out of time on 14 of 40 tasks. Claude finds most answers on its own; for it, the wiki mostly saves time and tokens and adds a few right answers.
+
+**On these tasks, from the pages more than the brief.** The brief holds the answer to only three of the 40. It matters for everyday questions: in a weekly test of shorter, common questions, a brief-only setup ran next to the full one for four weeks, and the two were right about equally often. The pages pay off on what the brief can't hold. There, brief-only Hermes took up to five minutes, or 30 tool calls, to dig the answer out of the system.
+
+**What it doesn't show.** This is my own setup and my own tasks, and the brief is built from the same system the answers are checked against. It shows the wiki keeps agents right about one home setup. It doesn't show it's a better general memory. That's what [the follow-up](/articles/wiki-vs-hindsight/) tests, on a public benchmark.
 
 ## How others do it
 
-After implementing the initial ideas, I looked at how others have solved similar problems. Many have arrived at the same core.
+Many people have arrived at the same core ideas; what's mine is the checking around them.
 
-- **One source of truth in Markdown under git**, read by agents over MCP: [ai-memory](https://github.com/akitaonrails/ai-memory) ("the source of truth is a git-backed wiki of ordinary .md files") and [Basic Memory](https://docs.basicmemory.com/technical/technical-information) work the same way. Shared writes are an attack surface, so they need sources, versions and few writers ([Sokko](https://sokko.ai/blog/multi-agent-shared-memory)).
-- **Pointers, not copies:** curated facts in a file the agent reads, preferences in private memory ([dev.to](https://dev.to/wang1051992187/claudemd-vs-a-memory-mcp-what-actually-goes-where-438n)).
-- **Check facts before trusting them.** [GitHub Copilot Memory](https://docs.github.com/en/copilot/concepts/agents/copilot-memory) checks each remembered fact against the current code before using it and forgets what goes unused. Writing facts from the live system every night is the same idea.
-- **What's in context beats what has to be fetched.** A [write-up on keeping agent setups true](https://dev.to/emeraldleaf/what-keeps-an-agent-setup-true-2ggp) reports a test where an always-loaded index passed every case and skills the agent had to load itself passed 53%. That's one vendor's test, reported secondhand, but it is why the brief exists, and my own numbers point the same way.
-- **Rules written as text fail; enforced ones hold.** "Rules-as-text fail under cognitive load," writes the author of a [multi-agent version of the LLM wiki](https://gist.github.com/redmizt/3250f4b8ae15a25428e7fb09aba72223), and Claude Code's own [memory docs](https://code.claude.com/docs/en/memory) call its instruction files context, not enforced configuration. My experience exactly.
+- **An LLM that keeps its own wiki.** Andrej Karpathy's [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) has an agent build and maintain interlinked Markdown pages from read-only sources, with an index, an append-only log and, when asked, a lint pass for contradictions and stale claims. JustWiki has the same pieces. The difference is who writes: there the agent that reads also edits; here many agents only propose, and one steward checks each note against the live system before it reaches a page.
+- **Markdown under git, read over MCP.** [ai-memory](https://github.com/akitaonrails/ai-memory) keeps memory as "a git-backed wiki of ordinary `.md` files" behind an MCP server, and [Basic Memory](https://docs.basicmemory.com/) keeps plain Markdown files that agents read and write over MCP.
+- **Check a fact before trusting it.** [GitHub Copilot Memory](https://docs.github.com/en/copilot/concepts/agents/copilot-memory) stores each remembered fact with citations to the code, and Copilot is told to check them against the current branch before using it. It's the model's judgment, not a guarantee, and memories expire after 90 days by default.
+- **What's in context beats what has to be fetched.** In [Vercel's agent evals](https://vercel.com/blog/agents-md-outperforms-skills-in-our-agent-evals), a docs index always loaded in `AGENTS.md` passed every case. Skills the agent had to load itself passed 53%, no better than no docs at all, and 79% when it was told to use them. My brief points the same way.
+- **Tie each claim to its source.** LangChain's [OpenWiki](https://www.langchain.com/blog/building-agent-memory-openwiki-graphs) links every statement to the source lines it came from, with their hash. When the lines change, it flags exactly the claims that cite them, without a model call. That's more precise than my page-level sources, but it needs sources it can quote line by line. Most of mine are the live system and agents' notes.
+- **Keep the old fact, mark it replaced.** [Graphiti](https://github.com/getzep/graphiti), the graph framework inside Zep, gives every fact a validity window: when information changes, the old fact is invalidated, not deleted. JustWiki keeps history in git and records disagreements on the page, but an agent reading a page sees only what is true now.
+- **Let agents write directly.** [agent-wiki](https://github.com/TacoTakumi/agent-wiki) is closest in shape: agents write through its CLI, and a startup hook files every finished session into the wiki. I keep the steward: my session logs hold keys and private messages, and errors building on errors are what it's there to stop.
+- **A dedicated memory system.** Systems such as [Hindsight](https://github.com/vectorize-io/hindsight) store and retrieve facts for the agent. I tested JustWiki against it on a public benchmark: with Hermes asking the questions, the two were level on accuracy, and the wiki used 36–44% fewer tokens and less than half the time. Details in [JustWiki matches Hindsight on Hermes](/articles/wiki-vs-hindsight/).
 
-The heavier memory systems, such as [Zep, Letta and Mem0](https://dev.to/agdex_ai/letta-vs-zepgraphiti-vs-mem0-choosing-an-ai-agent-memory-architecture-155a), add validity windows for facts, self-editing memory or vector search, at the cost of a database to run. For a home setup, git history plus facts regenerated from the live system answer "what is true now, and what was true then" with far less.
+## Takeaway
 
-**Two more, from the r/hermesagent community.** When I [shared this on r/hermesagent](https://www.reddit.com/r/hermesagent/comments/1xko483/less_memory_more_wiki_how_my_ai_agents_got_up_to/), people pointed me to two projects that start from the same LLM-wiki idea and push it in directions I hadn't.
-
-- **[OpenWiki with an evidence graph](https://www.langchain.com/blog/building-agent-memory-openwiki-graphs)** (LangChain). The core is the same as mine: compile the sources into a wiki once instead of searching raw documents every time. Their test shows where that pays off. On questions that join several sources, plain search got 10% right and the wiki 52%. On simple lookups the two were even. The difference is the grain. Every sentence in their wiki is a claim tied to the source lines it came from and a hash of those lines. When a source changes, a script flags only the claims that cite it, with no model call, and only those go back to a model to confirm, revise or retract. The citations also form a graph (this claim cites that paragraph, this document supersedes that one) that the agent walks instead of searching. That added another 27% accuracy at less than half the cost per right answer. My pages list sources for the whole page, and a page goes stale after 60 days whether anything changed or not. Theirs is more precise, mine is cheaper to write. But their sources are a fixed library of documents. Most of mine are the live system and notes from agents, where there are no source lines to pin a claim to.
-- **[agent-wiki](https://github.com/TacoTakumi/agent-wiki)** (`awiki`). This one is closest to mine in shape: Markdown readable in Obsidian, a lint for broken links, orphans and stale pages, and the same lesson that rules have to be enforced. Agents never touch the files, only a CLI, so its rules hold whichever model is driving. The big difference is who writes. There is no steward: any agent saves through the CLI. Pages are rendered from raw sources that never change, so a hand edit shows up as a diff instead of being lost. It also files whole agent sessions automatically, where mine relies on agents deciding to write a note, and that is exactly where Hermes was weak. It does two things better than mine. It is packaged to install into several agent tools, and it files finished sessions at the *next* agent start, because no agent gives a reliable "session finished" signal. And on every prompt, it picks out keywords, searches the wiki and adds up to five page links to the context.
-
-Ideas worth taking from them:
-
-- **Stale when the source changes, not when the calendar says so.** Both projects can mark a page stale when a source it cites is newer than the page. My pages already list their sources, so the lint could compare them with the page's date (or a stored hash) and send only those pages to the steward.
-- **Links on every prompt.** The brief covers the facts asked most often. A hook that adds a few relevant page links to each prompt would cover the rest without the agent having to think of searching. That is "what's in context beats what has to be fetched" one step further.
-- **Not for now:** letting every agent write directly, and filing whole sessions. My session logs hold keys and private messages, and errors building on errors are what the steward is there to stop.
-
-## What I learned
-
-**The inbox is the best idea in the design.** Agents are bad at deciding where a fact belongs and good at noticing it. Let them drop a note with a source, and let one careful writer fit it in.
-
-**An agent only writes when it's told exactly when.** In the first eight days the steward handled 67 notes; Hermes wrote two. "Write a note when you learn something non-obvious" was too vague for a model in the middle of a chat. Its instructions now name the cases: a page was wrong, I made a decision, a fix worked, a job produced a result.
-
-**Give agents the facts; don't make them look things up.** The brief roughly halved the time compared with an earlier night's run, before the brief existed (a rough comparison, not the same night): Hermes went from about 64 to 32 seconds per question, Claude from 12 to 6. The same holds for my coding tickets, where the agent that plans a ticket copies the facts the building agent needs straight into it.
-
-**Enforce, don't ask.** Every rule that mattered ended up in code: notes without sources are refused, Hermes' skill changes wait for the steward, a sweeper replaces "please don't save ports". Rules written as prose got ignored exactly when it mattered.
-
-**Measure the outcome, not the activity.** A week of clean checks told me nothing about answers. One night of testing did, and it found problems I'd never have looked for.
-
-**Add machinery only when something fails twice.** I built more checks and safety nets than I needed before stepping back and removing the reasons facts leaked. My first run of the sweeper also rewrote timestamps in the memory files' metadata: look at a dry run before trusting a new tool.
-
-**The steward is cheap and steady.** In its first eight mornings it never failed. A quiet morning took under a minute and well under a dollar; a busy one, with a dozen notes, a few minutes and under two dollars.
-
-**The wiki became the backbone for other things.** It is now the home for decisions, the [nightly model test results](/articles/llm-testing-overnight/) and the ticket pipeline that turns my WhatsApp ideas into pull requests.
-
-**Rejected alternatives**, for the record: plain search over all repositories (nothing builds up, and the repositories contradict each other), letting every agent edit pages (errors that build on errors), a database-backed memory system (more to run than a home setup needs), and the local model as steward. That last one came back in a smaller form: the local model now does the narrow, checkable job of rewriting memory lines, while Claude keeps the judgment calls.
+One checked truth beats each agent's own memory, and most of all for a weaker local agent: Hermes went from 40% to 75% right with the wiki. If you want to try it, [JustWiki](https://github.com/siimtolk/just-wiki) is open source, and `just-wiki connect claude-code` hooks up Claude Code.
