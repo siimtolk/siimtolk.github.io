@@ -4,6 +4,7 @@ title: "JustWiki: a shared multi-agent wiki"
 description: "My AI agents kept getting my home setup wrong. I gave them one shared wiki that only a single steward agent edits, and a short brief from it in every session. On 40 realistic tasks Hermes got 75% right with it and 40% without, in less than half the time, and Claude Code got faster and used a quarter fewer tokens."
 date: 2026-10-31
 updated: 2026-12-01
+last_modified_at: 2026-12-01
 image: /assets/img/model-wiki/overview.png
 tags: [AI agents, Agent memory, Local LLM, LLM evaluation, Hermes Agent, Claude Code]
 abstract: Two AI agents share one wiki that a single steward edits. On 40 realistic
