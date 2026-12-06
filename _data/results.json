@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-06 11:28 UTC",
+ "generated": "2026-12-06 12:42 UTC",
  "suite": "2026-10-18",
  "graded_cases": 246,
  "older_suite_runs": 0,
@@ -299,10 +299,10 @@
    ],
    "pct": 95.1,
    "graded_all": [
-    485,
+    503,
     639
    ],
-   "pct_all": 75.9,
+   "pct_all": 78.7,
    "estonian": [
     44,
     45
@@ -330,12 +330,12 @@
     ]
    },
    "own_traffic": [
-    127,
+    145,
     261
    ],
    "own_traffic_parts": {
     "replay": [
-     85,
+     90,
      180
     ],
     "cron_replay": [
@@ -343,7 +343,7 @@
      36
     ],
     "ctx": [
-     15,
+     28,
      45
     ]
    },
@@ -351,11 +351,11 @@
     "estonian_free": "v1",
     "robust": "v1",
     "longagent": "v1",
-    "replay": "v1",
+    "replay": "v2",
     "cron_replay": "v1",
-    "ctx": "v1"
+    "ctx": "v2"
    },
-   "minutes": 346.1,
+   "minutes": 391.5,
    "prose": 29.3,
    "tool_json": 29.1,
    "prompt_30k": 300.9,
@@ -2347,10 +2347,10 @@
    ],
    "pct": 97.6,
    "graded_all": [
-    524,
+    528,
     639
    ],
-   "pct_all": 82.0,
+   "pct_all": 82.6,
    "estonian": [
     40,
     45
@@ -2378,12 +2378,12 @@
     ]
    },
    "own_traffic": [
-    168,
+    172,
     261
    ],
    "own_traffic_parts": {
     "replay": [
-     114,
+     115,
      180
     ],
     "cron_replay": [
@@ -2391,7 +2391,7 @@
      36
     ],
     "ctx": [
-     33,
+     36,
      45
     ]
    },
@@ -2399,9 +2399,9 @@
     "estonian_free": "v1",
     "robust": "v1",
     "longagent": "v1",
-    "replay": "v1",
+    "replay": "v2",
     "cron_replay": "v1",
-    "ctx": "v1"
+    "ctx": "v2"
    },
    "minutes": 39.3,
    "prose": 77.0,
