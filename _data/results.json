@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-06 12:42 UTC",
+ "generated": "2026-12-06 13:04 UTC",
  "suite": "2026-10-18",
  "graded_cases": 246,
  "older_suite_runs": 0,
@@ -3277,10 +3277,10 @@
    ],
    "pct": 90.7,
    "graded_all": [
-    454,
+    469,
     639
    ],
-   "pct_all": 71.0,
+   "pct_all": 73.4,
    "estonian": [
     41,
     45
@@ -3308,12 +3308,12 @@
     ]
    },
    "own_traffic": [
-    110,
+    125,
     261
    ],
    "own_traffic_parts": {
     "replay": [
-     64,
+     67,
      180
     ],
     "cron_replay": [
@@ -3321,7 +3321,7 @@
      36
     ],
     "ctx": [
-     16,
+     28,
      45
     ]
    },
@@ -3329,11 +3329,11 @@
     "estonian_free": "v1",
     "robust": "v1",
     "longagent": "v1",
-    "replay": "v1",
+    "replay": "v2",
     "cron_replay": "v1",
-    "ctx": "v1"
+    "ctx": "v2"
    },
-   "minutes": 110.5,
+   "minutes": 126.8,
    "prose": 35.1,
    "tool_json": 108.1,
    "prompt_30k": 1210.1,
