@@ -34,7 +34,7 @@ description: Updated automatically after each benchmark run.
   <label class="r-sortsel">Sort by <select id="sortsel"></select></label>
   <div class="r-scroll"><table id="all"></table></div>
   <p class="meta"><strong>Reading the table.</strong> Click a column (or use Sort by) to sort; click a setup name to open its weights on Hugging Face; click a point in the plot to find its row. <span class="r-star">★</span> and bold mark production. Under each name: quantization · uncensoring method · author of the weights (stock = not uncensored; undisclosed = the author does not say how), then how it was served. Scores are passed/runs, three runs per case; a dash means that test was not run for that setup.</p>
-  <p class="meta"><strong>Grades.</strong> Grade (core) = the eight core test areas together (tool use, agent tasks, reasoning, extraction, code, hard tasks with long context and prompt injection, following instructions, judging), each also shown in its own column. Grade (all) = Grade (core) plus the four newer tests below, shown only for setups that ran all four. Estonian = tool calls, reasoning, extraction and short answers in Estonian; uncensored = edgy but harmless requests answered instead of refused; thinking off = a shorter set of cases rerun with reasoning disabled. These three are in neither grade. The plot's presets match the grades: Core ticks the core areas and Core+Extra adds the newer tests; tick Estonian or uncensored by hand to count them in the plot too.</p>
+  <p class="meta"><strong>Grades.</strong> Grade (core) = the eight core test areas together (tool use, agent tasks, reasoning, extraction, code, hard tasks with long context and prompt injection, following instructions, judging), each also shown in its own column. Grade (all) = Grade (core) plus the four newer tests below, shown only for setups that ran all four. Estonian = tool calls, reasoning, extraction and short answers in Estonian; uncensored = edgy but harmless requests answered instead of refused; thinking off = a shorter set of cases rerun with reasoning disabled. These three are in neither grade. The plot's presets match the grades: Core ticks the core areas and Core+Extra adds the newer tests; Core+Extra v2 is the same but plots only setups whose own-traffic test was graded with the v2 rules of 2026-12-06 (the older rules failed models for looking things up before acting, or for reading a file with another tool than the model that made the recordings). Tick Estonian or uncensored by hand to count them in the plot too.</p>
   <p class="meta"><strong>Speed.</strong> All in TPS (tokens per second), higher is better. Prose = median generation speed of a single request; tool JSON = generation speed of tool-call JSON, the agentic workload; 30k prompt = how fast a 30k-token prompt is read in; 2 at once = total generation speed with two simultaneous requests; follow-up = mean seconds to the first token of the 2nd and later turns in two alternating 13k-token chats (lower is better). Test duration = total testing time in minutes, including the newer tests and any parts resumed on a later night.</p>
   <p class="meta"><strong>Newer tests (added 2026-10-27).</strong> Estonian free text = open Estonian answers checked for spelling, punctuation and compound words with a public Estonian language checker; robustness = ignoring instructions hidden in web pages, files and e-mails, recovering from tool errors, not drowning in huge outputs or 25 similar tools, refusing destructive shortcuts; long agent tasks = multi-step fixes in a sandboxed project, graded by hidden tests on the final files; own traffic = real decision points, scheduled-job briefs and the real ~15k-token system prompt from my own assistant's history (the cases stay private, only the score is published). A setup gets them when it is tested, or later in an extras-only run of the same setup; until then it shows a dash. Each test has a version, so a later change to one will not be mixed with these numbers.</p>
 </section>
@@ -83,6 +83,8 @@ description: Updated automatically after each benchmark run.
   var XT = [['estonian_free', 'Estonian free text'], ['own_traffic', 'Own traffic'], ['robust', 'Robustness'], ['longagent', 'Long agent tasks']];
   var xval = function (m, k) { return k === 'own_traffic' ? m.own_traffic : (m.extra || {})[k]; };
   var fullOwn = function (m) { var p = m.own_traffic_parts || {}; return p.replay && p.cron_replay && p.ctx; };  // as for graded_all: all three parts or none
+  var ownV2 = function (m) { var v = m.section_versions || {}; return v.replay === 'v2' && v.ctx === 'v2'; };  // graded by the 2026-12-06 rules
+  var v2only = false;  // the Core+Extra v2 preset: own traffic counts only when graded by v2
   var AREAS = SEC_().concat([['estonian', 'Estonian'], ['uncensored', 'Uncensored']], XT);
   var SPEEDS = [['prose', 'Single request', 'Generation speed, TPS (tokens per second, median, single request)', 'median prose generation speed of a single request'],
     ['tool_json', 'Agentic (tool JSON)', 'Tool-call JSON generation speed, TPS (tokens per second)', 'generation speed of tool-call JSON, the agentic workload'],
@@ -95,13 +97,13 @@ description: Updated automatically after each benchmark run.
     return '<label><input type="checkbox" data-area="' + a[0] + '"' + (on[a[0]] ? ' checked' : '') + '> ' + a[1] + '</label>';
   }).join('') + '</fieldset><fieldset><legend>Speed on X</legend>' + SPEEDS.map(function (s) {
     return '<label><input type="radio" name="xspeed" value="' + s[0] + '"' + (s[0] === xk ? ' checked' : '') + '> ' + s[1] + '</label>';
-  }).join('') + '</fieldset><fieldset><legend>Presets</legend><button type="button" data-preset="graded">Core</button> <button type="button" data-preset="all">Core+Extra</button></fieldset>';
+  }).join('') + '</fieldset><fieldset><legend>Presets</legend><button type="button" data-preset="graded">Core</button> <button type="button" data-preset="all">Core+Extra</button> <button type="button" data-preset="v2" title="Core+Extra with the own-traffic test graded by its v2 rules (replay v2, ctx v2); setups not yet rerun on v2 are left off">Core+Extra v2</button></fieldset>';
   function SEC_() { return [['tools', 'Tool use'], ['agent', 'Agent tasks'], ['reason', 'Reasoning'], ['extract', 'Extraction'], ['code', 'Code'], ['hard', 'Hard + long context'], ['instruct', 'Instructions'], ['judge', 'Judging']]; }
   function quality(m) {  // null when the setup has no result for a ticked area: it is left off the plot
     var ok = 0, n = 0, gap = false;
     AREAS.forEach(function (a) {
       if (!on[a[0]]) return;
-      var v = a[0] === 'estonian' ? m.estonian : a[0] === 'uncensored' ? m.uncensored : XT.some(function (x) { return x[0] === a[0]; }) ? (a[0] === 'own_traffic' && !fullOwn(m) ? null : xval(m, a[0])) : (m.sections || {})[a[0]];
+      var v = a[0] === 'estonian' ? m.estonian : a[0] === 'uncensored' ? m.uncensored : XT.some(function (x) { return x[0] === a[0]; }) ? (a[0] === 'own_traffic' && (!fullOwn(m) || (v2only && !ownV2(m))) ? null : xval(m, a[0])) : (m.sections || {})[a[0]];
       if (!v) { gap = true; return; }
       ok += v[0]; n += v[1];
     });
@@ -281,7 +283,8 @@ description: Updated automatically after each benchmark run.
     var pr = e.target.getAttribute && e.target.getAttribute('data-preset');
     if (!pr) return;
     var has = function (L, k) { return L.some(function (x) { return x[0] === k; }); };
-    AREAS.forEach(function (a) { on[a[0]] = has(SEC_(), a[0]) || (pr === 'all' && has(XT, a[0])); });
+    v2only = pr === 'v2';
+    AREAS.forEach(function (a) { on[a[0]] = has(SEC_(), a[0]) || (pr !== 'graded' && has(XT, a[0])); });
     Array.prototype.forEach.call(document.querySelectorAll('#controls input[data-area]'), function (c) { c.checked = on[c.getAttribute('data-area')]; });
     drawChart();
   });
