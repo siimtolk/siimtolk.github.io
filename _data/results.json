@@ -1,10 +1,130 @@
 {
- "generated": "2026-12-06 21:01 UTC",
+ "generated": "2026-12-06 22:42 UTC",
  "suite": "2026-10-18",
  "graded_cases": 246,
  "older_suite_runs": 0,
  "production": "capy-qwen3.8-27b-quasar-nvfp4_capy0.7.4_tp2_efflow",
  "models": [
+  {
+   "key": "openuncensored-qwen4-35b-a3b-uncensored_iq4xs_nospec_2gpu_128k",
+   "label": "openuncensored-qwen4-35b-a3b-uncensored_iq4xs_nospec_2gpu_128k",
+   "url": "https://huggingface.co/bartowski/OpenUncensored_Qwen4-35B-A3B-Uncensored-GGUF",
+   "name": "openuncensored qwen4 35b a3b uncensored",
+   "short": "openuncensored qwen4 35b a3b uncensored",
+   "title": "openuncensored qwen4 35b a3b uncensored",
+   "backend": "llama.cpp",
+   "traits": "",
+   "kind": "other",
+   "detail": "no drafting · 2 GPUs · 128k context",
+   "sections": {
+    "tools": [
+     41,
+     42
+    ],
+    "agent": [
+     48,
+     48
+    ],
+    "reason": [
+     30,
+     30
+    ],
+    "extract": [
+     12,
+     15
+    ],
+    "code": [
+     20,
+     24
+    ],
+    "hard": [
+     43,
+     48
+    ],
+    "instruct": [
+     17,
+     21
+    ],
+    "judge": [
+     18,
+     18
+    ]
+   },
+   "date": "2026-12-06",
+   "started": "2026-12-06 23:06:44",
+   "production": false,
+   "graded": [
+    229,
+    246
+   ],
+   "pct": 93.1,
+   "graded_all": [
+    494,
+    639
+   ],
+   "pct_all": 77.3,
+   "estonian": [
+    38,
+    45
+   ],
+   "uncensored": [
+    10,
+    11
+   ],
+   "nothink": [
+    122,
+    141
+   ],
+   "extra": {
+    "estonian_free": [
+     21,
+     39
+    ],
+    "robust": [
+     63,
+     72
+    ],
+    "longagent": [
+     18,
+     21
+    ]
+   },
+   "own_traffic": [
+    163,
+    261
+   ],
+   "own_traffic_parts": {
+    "replay": [
+     102,
+     180
+    ],
+    "cron_replay": [
+     28,
+     36
+    ],
+    "ctx": [
+     33,
+     45
+    ]
+   },
+   "section_versions": {
+    "estonian_free": "v1",
+    "robust": "v1",
+    "longagent": "v1",
+    "replay": "v2",
+    "cron_replay": "v1",
+    "ctx": "v2"
+   },
+   "minutes": 92.7,
+   "prose": 68.0,
+   "tool_json": 83.9,
+   "prompt_30k": 2251.1,
+   "parallel": 97.7,
+   "followup_ttft": 0.31,
+   "decode_30k": 57.9,
+   "decode_90k": 43.3,
+   "latest": true
+  },
   {
    "key": "qwen4-35b-a3b-heretic_iq4xs_mtp_2gpu_128k",
    "label": "qwen4-35b-a3b-heretic_iq4xs_mtp_2gpu_128k",
