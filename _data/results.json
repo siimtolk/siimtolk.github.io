@@ -1,9 +1,9 @@
 {
- "generated": "2026-12-07 17:01 UTC",
+ "generated": "2026-12-07 17:11 UTC",
  "suite": "2026-10-18",
  "graded_cases": 246,
  "older_suite_runs": 0,
- "production": "capy-qwen3.8-27b-quasar-nvfp4_capy0.7.4_tp2_efflow",
+ "production": "exp-20261207-capy-v0172-dflash2-budget-3000",
  "models": [
   {
    "key": "exp-20261207-capy-v0172-dflash2-budget",
@@ -52,7 +52,7 @@
    },
    "date": "2026-12-07",
    "started": "2026-12-07 16:16:42",
-   "production": false,
+   "production": true,
    "graded": [
     241,
     246
@@ -2792,8 +2792,8 @@
    "label": "capy-qwen3.8-27b-quasar-nvfp4_capy0.7.4_tp2_efflow",
    "url": "https://huggingface.co/Feyd89/Qwen3.8-27B-QUASAR-QAT-nvfp4-NInfer",
    "name": "capy-flash · Qwen3.8-27B QUASAR (effort low) · NVFP4 (QAT) · stock · Feyd89",
-   "short": "Qwen3.8-27B QUASAR (capy-flash, effort low)",
-   "title": "Qwen3.8-27B QUASAR (effort low)",
+   "short": "Qwen3.8-27B QUASAR (capy-flash, effort low) (previous production)",
+   "title": "Qwen3.8-27B QUASAR (effort low) · previous production",
    "backend": "capy-flash",
    "traits": "NVFP4 (QAT) · stock · Feyd89",
    "kind": "capy",
@@ -2834,7 +2834,7 @@
    },
    "date": "2026-10-25",
    "started": "2026-10-25 04:08:08",
-   "production": true,
+   "production": false,
    "graded": [
     240,
     246
@@ -2905,7 +2905,8 @@
    "followup_ttft": 4.19,
    "decode_30k": 78.3,
    "decode_90k": 68.8,
-   "latest": true
+   "latest": true,
+   "previous_production": true
   },
   {
    "key": "capy-qwen3.8-27b-quasar-nvfp4_capy0.7.4_tp2",
