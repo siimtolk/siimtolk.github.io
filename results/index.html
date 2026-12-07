@@ -124,7 +124,10 @@ description: Updated automatically after each benchmark run.
     var Q = P.filter(function (m) { return m._q && m[xk] != null; });
     var noArea = P.filter(function (m) { return !m._q; }).length, missing = Q.length ? P.filter(function (m) { return m._q && m[xk] == null; }).length : 0;
     $('chartnote').textContent = 'Share of selected test-area runs passed (' + AREAS.filter(function (a) { return on[a[0]]; }).map(function (a) { return a[1].toLowerCase(); }).join(', ') + ') against ' + sp[3] + '.' + (noArea ? ' ' + noArea + ' setups have no result for a ticked test area and are not plotted.' : '') + (missing ? ' ' + missing + ' setups have no ' + sp[1].toLowerCase() + ' measurement and are not plotted.' : '');
-    if (!Q.length) { $('chart').innerHTML = '<p class="meta">Nothing to plot: tick at least one test area, and note that setups without a result for a ticked area are left off.</p>'; return; }
+    if (!Q.length) {
+      var unrun = AREAS.filter(function (a) { return on[a[0]] && XT.concat(CD).some(function (x) { return x[0] === a[0]; }) && !P.some(function (m) { return xval(m, a[0]); }); }).map(function (a) { return a[1]; });
+      $('chart').innerHTML = '<p class="meta">Nothing to plot: ' + (unrun.length ? 'no setup has a result for ' + unrun.join(' and ') + ' yet; they appear here after the first runs with these tests.' : 'tick at least one test area, and note that setups without a result for a ticked area are left off.') + '</p>'; return;
+    }
     var W = 960, H = 640, L = 58, R = 20, T = 26, B = 48, PW = W - L - R, PH = H - T - B;
     var mx = Math.max.apply(null, Q.map(function (m) { return m[xk]; })), xstep = mx > 80 ? 20 : mx > 40 ? 10 : 5;
     var xmax = Math.ceil(mx / xstep) * xstep || xstep;
