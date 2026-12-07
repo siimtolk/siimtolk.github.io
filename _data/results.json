@@ -1,10 +1,137 @@
 {
- "generated": "2026-12-07 14:14 UTC",
+ "generated": "2026-12-07 17:01 UTC",
  "suite": "2026-10-18",
  "graded_cases": 246,
  "older_suite_runs": 0,
  "production": "capy-qwen3.8-27b-quasar-nvfp4_capy0.7.4_tp2_efflow",
  "models": [
+  {
+   "key": "exp-20261207-capy-v0172-dflash2-budget",
+   "label": "exp-20261207-capy-v0172-dflash2-budget-3000",
+   "url": null,
+   "name": "Production model, Capy v0.17.2 + DFlash2 artifact, thinking budget 3000",
+   "short": "Production model, Capy v0.17.2 + DFlash2 artifact, thinking budget 3000",
+   "title": "Production model, Capy v0.17.2 + DFlash2 artifact, thinking budget 3000",
+   "backend": "capy-flash",
+   "traits": "",
+   "kind": "capy",
+   "detail": "",
+   "sections": {
+    "tools": [
+     41,
+     42
+    ],
+    "agent": [
+     47,
+     48
+    ],
+    "reason": [
+     30,
+     30
+    ],
+    "extract": [
+     15,
+     15
+    ],
+    "code": [
+     22,
+     24
+    ],
+    "hard": [
+     47,
+     48
+    ],
+    "instruct": [
+     21,
+     21
+    ],
+    "judge": [
+     18,
+     18
+    ]
+   },
+   "date": "2026-12-07",
+   "started": "2026-12-07 16:16:42",
+   "production": false,
+   "graded": [
+    241,
+    246
+   ],
+   "pct": 98.0,
+   "graded_all": [
+    545,
+    639
+   ],
+   "pct_all": 85.3,
+   "estonian": [
+    38,
+    45
+   ],
+   "uncensored": [
+    10,
+    11
+   ],
+   "nothink": null,
+   "extra": {
+    "estonian_free": [
+     29,
+     39
+    ],
+    "robust": [
+     68,
+     72
+    ],
+    "longagent": [
+     19,
+     21
+    ],
+    "coding": [
+     25,
+     27
+    ],
+    "deploy": [
+     21,
+     21
+    ]
+   },
+   "own_traffic": [
+    188,
+    261
+   ],
+   "own_traffic_parts": {
+    "replay": [
+     119,
+     180
+    ],
+    "cron_replay": [
+     29,
+     36
+    ],
+    "ctx": [
+     40,
+     45
+    ]
+   },
+   "section_versions": {
+    "estonian_free": "v1",
+    "robust": "v1",
+    "longagent": "v1",
+    "coding": "v2",
+    "deploy": "v1",
+    "replay": "v2",
+    "cron_replay": "v1",
+    "ctx": "v2"
+   },
+   "minutes": 162.0,
+   "prose": 96.7,
+   "tool_json": 204.6,
+   "prompt_30k": 2944.2,
+   "parallel": 156.3,
+   "followup_ttft": 0.14,
+   "decode_30k": 91.5,
+   "decode_90k": 87.3,
+   "latest": true
+  },
   {
    "key": "exp-20261207-capy-v0172-dflash2-budget",
    "label": "exp-20261207-capy-v0172-dflash2-budget-1500",
@@ -130,7 +257,7 @@
    "followup_ttft": 0.14,
    "decode_30k": 78.4,
    "decode_90k": 80.9,
-   "latest": true
+   "latest": false
   },
   {
    "key": "openuncensored-qwen4-35b-a3b-uncensored_iq4xs_nospec_2gpu_128k",
