@@ -129,7 +129,7 @@ description: Updated automatically after each benchmark run.
   $('areainfo').innerHTML = '<summary>What each test area measures</summary><ul>' + AREAS.map(function (a) {
     var v = prod && areaVal(prod, a[0]);
     return '<li><strong>' + a[1] + '</strong>' + (v ? ' (' + v[1] + ' graded runs)' : '') + ': ' + esc(DESC[a[0]] || '') + '</li>';
-  }).join('') + '<li><strong>Thinking off</strong>: ' + esc(DESC.nothink) + ' Not counted in the plot.</li></ul><p class="meta">Most cases run three times (uncensored once); a score is passed runs out of all runs, and the run counts are production's. Hover a checkbox, a column header or a Sort by entry for the same line.</p>';
+  }).join('') + '<li><strong>Thinking off</strong>: ' + esc(DESC.nothink) + ' Not counted in the plot.</li></ul><p class="meta">Most cases run three times (uncensored once); a score is passed runs out of all runs, and the run counts are those of production. Hover a checkbox, a column header or a Sort by entry for the same line.</p>';
   function SEC_() { return [['tools', 'Tool use'], ['agent', 'Agent tasks'], ['reason', 'Reasoning'], ['extract', 'Extraction'], ['code', 'Code'], ['hard', 'Hard + long context'], ['instruct', 'Instructions'], ['judge', 'Judging']]; }
   function areaVal(m, k) {  // [passed, runs] of one test area, null when the setup has not run it
     return k === 'estonian' ? m.estonian : k === 'uncensored' ? m.uncensored : XT.concat(CD).some(function (x) { return x[0] === k; }) ? (k === 'own_traffic' && !fullOwn(m) ? null : xval(m, k)) : (m.sections || {})[k];
