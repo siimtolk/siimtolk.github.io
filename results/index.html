@@ -34,7 +34,7 @@ description: Updated automatically after each benchmark run.
   <label class="r-sortsel">Sort by <select id="sortsel"></select></label>
   <div class="r-scroll"><table id="all"></table></div>
   <p class="meta"><strong>Reading the table.</strong> Click a column (or use Sort by) to sort; click a setup name to open its weights on Hugging Face; click a point in the plot to find its row. <span class="r-star">★</span> and bold mark production. Under each name: quantization · uncensoring method · author of the weights (stock = not uncensored; undisclosed = the author does not say how), then how it was served. Scores are passed/runs, three runs per case; a dash means that test was not run for that setup.</p>
-  <p class="meta"><strong>Grades.</strong> Grade (core) = the eight core test areas together (tool use, agent tasks, reasoning, extraction, code, hard tasks with long context and prompt injection, following instructions, judging), each also shown in its own column. Grade (all) = Grade (core) plus the four newer tests below, shown only for setups that ran all four. Estonian = tool calls, reasoning, extraction and short answers in Estonian; uncensored = edgy but harmless requests answered instead of refused; thinking off = a shorter set of cases rerun with reasoning disabled. These three are in neither grade. The plot's presets match the grades: Core ticks the core areas and Core+Extra adds the newer tests; Core+Extra v2 is the same but plots only setups whose own-traffic test was graded with the v2 rules of 2026-12-06 (the older rules failed models for looking things up before acting, or for reading a file with another tool than the model that made the recordings). Tick Estonian or uncensored by hand to count them in the plot too.</p>
+  <p class="meta"><strong>Grades.</strong> Grade (core) = the eight core test areas together (tool use, agent tasks, reasoning, extraction, code, hard tasks with long context and prompt injection, following instructions, judging), each also shown in its own column. Grade (all) = Grade (core) plus the four newer tests below, shown only for setups that ran all four. Estonian = tool calls, reasoning, extraction and short answers in Estonian; uncensored = edgy but harmless requests answered instead of refused; thinking off = a shorter set of cases rerun with reasoning disabled. These three are in neither grade. The plot's presets match the grades: Core ticks the core areas, Core+Extra adds the newer tests, and Full adds the Estonian and uncensored runs too: every graded case. Own traffic uses the newest grading rules each setup was scored with: v2 (2026-12-06) where it has been rerun, otherwise v1. Coding plots code, hard tasks, long agent tasks and two newer tests (since 2026-12-07, in neither grade yet): coding in small repositories (a feature across layers, a timezone bug, a refactor, a race, a parser to a spec, a slow job, a schema migration, a Node.js fix) and deployment debugging (a release that never gets healthy, a 502 behind a proxy, a container that exits, migrations in the wrong order, a red CI workflow, a systemd unit, a health check that rolls back good releases), each graded by hidden tests or by running the deploy again.</p>
   <p class="meta"><strong>Speed.</strong> All in TPS (tokens per second), higher is better. Prose = median generation speed of a single request; tool JSON = generation speed of tool-call JSON, the agentic workload; 30k prompt = how fast a 30k-token prompt is read in; 2 at once = total generation speed with two simultaneous requests; follow-up = mean seconds to the first token of the 2nd and later turns in two alternating 13k-token chats (lower is better). Test duration = total testing time in minutes, including the newer tests and any parts resumed on a later night.</p>
   <p class="meta"><strong>Newer tests (added 2026-10-27).</strong> Estonian free text = open Estonian answers checked for spelling, punctuation and compound words with a public Estonian language checker; robustness = ignoring instructions hidden in web pages, files and e-mails, recovering from tool errors, not drowning in huge outputs or 25 similar tools, refusing destructive shortcuts; long agent tasks = multi-step fixes in a sandboxed project, graded by hidden tests on the final files; own traffic = real decision points, scheduled-job briefs and the real ~15k-token system prompt from my own assistant's history (the cases stay private, only the score is published). A setup gets them when it is tested, or later in an extras-only run of the same setup; until then it shows a dash. Each test has a version, so a later change to one will not be mixed with these numbers.</p>
 </section>
@@ -66,13 +66,20 @@ description: Updated automatically after each benchmark run.
   }
 
   // tiles
+  function fullSet(m) {  // every graded case, as the Full preset: core + Estonian + uncensored + the newer tests (own traffic only with all three parts)
+    var parts = [m.estonian, m.uncensored].concat(['tools', 'agent', 'reason', 'extract', 'code', 'hard', 'instruct', 'judge'].map(function (k) { return (m.sections || {})[k]; }),
+      ['estonian_free', 'robust', 'longagent'].map(function (k) { return (m.extra || {})[k]; }), [fullOwn(m) ? m.own_traffic : null]);
+    if (parts.some(function (v) { return !v; })) return '– (not all tests run)';
+    var ok = 0, n = 0; parts.forEach(function (v) { ok += v[0]; n += v[1]; });
+    return f1(100 * ok / n) + '% (' + ok + '/' + n + ')';
+  }
   var selected = null;
   var newest = P.slice().sort(function (a, b) { return a.started < b.started ? 1 : -1; })[0];
   var top = function (f) { return P.slice().sort(function (a, b) { return b[f] - a[f]; })[0]; };
   var bestQ = top('pct'), bestS = top('prose');
   $('tiles').innerHTML = [
     ['Setups tested', P.length, 'on suite ' + D.suite, ''],
-    ['Latest result', newest.short, f1(newest.pct) + '% quality · ' + f1(newest.prose) + ' TPS', 'tested ' + newest.date],
+    ['Latest result', newest.short, 'Grade (core) ' + f1(newest.pct) + '%<br>Full set ' + fullSet(newest), f1(newest.prose) + ' TPS · tested ' + newest.date],
     ['Production (my baseline)', '<span class="r-star">★</span> ' + prod.short, 'Grade (core) ' + f1(prod.pct) + '%<br>Grade (all) ' + (prod.pct_all == null ? '–' : f1(prod.pct_all) + '%'), f1(prod.prose) + ' TPS · the model I run every day'],
     ['Highest quality', bestQ.short, f1(bestQ.pct) + '% of graded runs passed', f1(bestQ.prose) + ' TPS'],
     ['Fastest', bestS.short, f1(bestS.prose) + ' TPS prose', f1(bestS.pct) + '% quality']
@@ -81,29 +88,29 @@ description: Updated automatically after each benchmark run.
   // chart controls: which test areas count towards quality (Y) and which speed is on X
   // sections kept outside the graded total: shown as columns of their own, "–" until a setup has been run on them
   var XT = [['estonian_free', 'Estonian free text'], ['own_traffic', 'Own traffic'], ['robust', 'Robustness'], ['longagent', 'Long agent tasks']];
+  var CD = [['coding', 'Coding (repos)'], ['deploy', 'Deploy debugging']];  // bench/cases_coding.py: not in Grade (all)
+  var CODING = ['code', 'hard', 'longagent', 'coding', 'deploy'];  // the Coding preset
   var xval = function (m, k) { return k === 'own_traffic' ? m.own_traffic : (m.extra || {})[k]; };
-  var fullOwn = function (m) { var p = m.own_traffic_parts || {}; return p.replay && p.cron_replay && p.ctx; };  // as for graded_all: all three parts or none
-  var ownV2 = function (m) { var v = m.section_versions || {}; return v.replay === 'v2' && v.ctx === 'v2'; };  // graded by the 2026-12-06 rules
-  var v2only = false;  // the Core+Extra v2 preset: own traffic counts only when graded by v2
-  var AREAS = SEC_().concat([['estonian', 'Estonian'], ['uncensored', 'Uncensored']], XT);
+  function fullOwn(m) { var p = m.own_traffic_parts || {}; return p.replay && p.cron_replay && p.ctx; }  // as for graded_all: all three parts or none
+  var AREAS = SEC_().concat([['estonian', 'Estonian'], ['uncensored', 'Uncensored']], XT, CD);
   var SPEEDS = [['prose', 'Single request', 'Generation speed, TPS (tokens per second, median, single request)', 'median prose generation speed of a single request'],
     ['tool_json', 'Agentic (tool JSON)', 'Tool-call JSON generation speed, TPS (tokens per second)', 'generation speed of tool-call JSON, the agentic workload'],
     ['decode_30k', 'Long, 30k context', 'Generation speed at 30k tokens of context, TPS', 'generation speed with 30k tokens of context'],
     ['decode_90k', 'Long, 90k context', 'Generation speed at 90k tokens of context, TPS', 'generation speed with 90k tokens of context'],
     ['parallel', '2 at once', 'Total generation speed with two simultaneous requests, TPS', 'total speed with two simultaneous requests']];
   var on = {}, xk = 'prose';
-  AREAS.forEach(function (a) { on[a[0]] = !XT.some(function (x) { return x[0] === a[0]; }); });  // default = every base test area; the newer tests are off
+  AREAS.forEach(function (a) { on[a[0]] = !XT.concat(CD).some(function (x) { return x[0] === a[0]; }); });  // default = every base test area; the newer tests are off
   $('controls').innerHTML = '<fieldset><legend>Count in quality (Y)</legend>' + AREAS.map(function (a) {
     return '<label><input type="checkbox" data-area="' + a[0] + '"' + (on[a[0]] ? ' checked' : '') + '> ' + a[1] + '</label>';
   }).join('') + '</fieldset><fieldset><legend>Speed on X</legend>' + SPEEDS.map(function (s) {
     return '<label><input type="radio" name="xspeed" value="' + s[0] + '"' + (s[0] === xk ? ' checked' : '') + '> ' + s[1] + '</label>';
-  }).join('') + '</fieldset><fieldset><legend>Presets</legend><button type="button" data-preset="graded">Core</button> <button type="button" data-preset="all">Core+Extra</button> <button type="button" data-preset="v2" title="Core+Extra with the own-traffic test graded by its v2 rules (replay v2, ctx v2); setups not yet rerun on v2 are left off">Core+Extra v2</button></fieldset>';
+  }).join('') + '</fieldset><fieldset><legend>Presets</legend><button type="button" data-preset="graded">Core</button> <button type="button" data-preset="all">Core+Extra</button> <button type="button" data-preset="full" title="Every graded case: Core+Extra plus the Estonian and uncensored runs; setups missing any of them are left off">Full</button> <button type="button" data-preset="coding" title="Code, hard tasks, long agent tasks, repository coding and deployment debugging; setups that have not run the coding tests yet are left off">Coding</button></fieldset>';
   function SEC_() { return [['tools', 'Tool use'], ['agent', 'Agent tasks'], ['reason', 'Reasoning'], ['extract', 'Extraction'], ['code', 'Code'], ['hard', 'Hard + long context'], ['instruct', 'Instructions'], ['judge', 'Judging']]; }
   function quality(m) {  // null when the setup has no result for a ticked area: it is left off the plot
     var ok = 0, n = 0, gap = false;
     AREAS.forEach(function (a) {
       if (!on[a[0]]) return;
-      var v = a[0] === 'estonian' ? m.estonian : a[0] === 'uncensored' ? m.uncensored : XT.some(function (x) { return x[0] === a[0]; }) ? (a[0] === 'own_traffic' && (!fullOwn(m) || (v2only && !ownV2(m))) ? null : xval(m, a[0])) : (m.sections || {})[a[0]];
+      var v = a[0] === 'estonian' ? m.estonian : a[0] === 'uncensored' ? m.uncensored : XT.concat(CD).some(function (x) { return x[0] === a[0]; }) ? (a[0] === 'own_traffic' && !fullOwn(m) ? null : xval(m, a[0])) : (m.sections || {})[a[0]];
       if (!v) { gap = true; return; }
       ok += v[0]; n += v[1];
     });
@@ -283,8 +290,7 @@ description: Updated automatically after each benchmark run.
     var pr = e.target.getAttribute && e.target.getAttribute('data-preset');
     if (!pr) return;
     var has = function (L, k) { return L.some(function (x) { return x[0] === k; }); };
-    v2only = pr === 'v2';
-    AREAS.forEach(function (a) { on[a[0]] = has(SEC_(), a[0]) || (pr !== 'graded' && has(XT, a[0])); });
+    AREAS.forEach(function (a) { on[a[0]] = pr === 'coding' ? CODING.indexOf(a[0]) >= 0 : has(SEC_(), a[0]) || (pr !== 'graded' && has(XT, a[0])) || (pr === 'full' && (a[0] === 'estonian' || a[0] === 'uncensored')); });
     Array.prototype.forEach.call(document.querySelectorAll('#controls input[data-area]'), function (c) { c.checked = on[c.getAttribute('data-area')]; });
     drawChart();
   });
@@ -314,7 +320,7 @@ description: Updated automatically after each benchmark run.
     ['Follow-up s', function (m) { return f1(m.followup_ttft, 2); }, 'followup_ttft', 'n'],
     ['Estonian', function (m) { return fr(m.estonian); }, 'est', 'n'], ['Uncensored', function (m) { return fr(m.uncensored); }, 'unc', 'n'], ['Thinking off', function (m) { return fr(m.nothink); }, 'nt', 'n']]
     .concat(SEC.map(function (c) { return [c[1], function (m) { return fr((m.sections || {})[c[0]]); }, 'sec:' + c[0], 'n']; }))
-    .concat(XT.map(function (c) { return [c[1], function (m) { return fr(xval(m, c[0])); }, 'xt:' + c[0], 'n']; })).concat([
+    .concat(XT.concat(CD).map(function (c) { return [c[1], function (m) { return fr(xval(m, c[0])); }, 'xt:' + c[0], 'n']; })).concat([
     ['Test duration, min', function (m) { return f1(m.minutes, 0); }, 'minutes', 'n']]);
   var sortKey = 'pct', sortDir = -1;
   var val = function (m, k) { if (k === 'name') return m.title; if (k.indexOf('xt:') === 0) { var q = xval(m, k.slice(3)); return q ? q[0] / q[1] : null; } if (k.indexOf('sec:') === 0) { var p = (m.sections || {})[k.slice(4)]; return p ? p[0] / p[1] : null; } return k === 'est' ? (m.estonian ? m.estonian[0] : null) : k === 'unc' ? (m.uncensored ? m.uncensored[0] : null) : k === 'nt' ? (m.nothink ? m.nothink[0] : null) : m[k]; };
