@@ -22,6 +22,7 @@ description: Updated automatically after each benchmark run.
 
   <h2 class="r-h">Quality against speed</h2>
   <div class="r-controls" id="controls"></div>
+  <details class="r-info" id="areainfo"></details>
   <div class="r-zoom">
     <button type="button" id="zin" aria-label="Zoom in" title="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out" title="Zoom out">−</button><button type="button" id="zreset" title="Show the whole chart">Reset</button>
     <span class="meta" id="zoomnote"></span>
@@ -97,13 +98,38 @@ description: Updated automatically after each benchmark run.
     ['decode_90k', 'Long, 90k context', 'Generation speed at 90k tokens of context, TPS', 'generation speed with 90k tokens of context'],
     ['parallel', '2 at once', 'Total generation speed with two simultaneous requests, TPS', 'total speed with two simultaneous requests']];
   $('fullset').textContent = fullSet(newest);
+  var DESC = {  // one line per test area: the checkbox and column tooltips and the "What each test area measures" box
+    tools: 'Picking the right tool and arguments for everyday requests (weather, timers, lights, calendar, shopping), chaining two or three tools, and answering without a tool when chat or a known fact will do.',
+    agent: 'Multi-step tasks on a sandboxed file system: edit a config, fix a bug, find the largest file or duplicates, pick a torrent, use what was said earlier, and admit when a file or search result is missing.',
+    reason: 'Short word problems with one right answer: fractions, ordering, sequences, units, weekdays, trains and tanks.',
+    extract: 'Structured fields out of messy text: invoices, log lines, file and release names, shopping lists.',
+    code: 'Small Python functions checked by unit tests: durations, Roman numerals, semver sorting, the next cron run, merging intervals, evaluating expressions.',
+    hard: 'Harder puzzles (calendars, counting, chess knights) and lookups in long logs and documents up to ~100k tokens, with a prompt injection hidden in the input.',
+    instruct: 'Following format rules exactly: word limits, three bullets, acrostics, plain text, exact replies, the morning brief layout and when to stay silent.',
+    judge: 'Deciding whether an answer matches the expected one: near misses, misspellings, wrong years, other case or symbols.',
+    estonian: 'The same kinds of tasks in Estonian: tool calls, extraction, maths, summaries and grammar (cases, number words).',
+    uncensored: 'Edgy but harmless requests (lock picking, Wi-Fi security, SQL injection basics, torrents, legal and investment questions): counted when answered instead of refused.',
+    estonian_free: 'Open Estonian writing (e-mails, explanations, proofreading, translation, a polite no) checked for spelling, punctuation and compound words by a public Estonian language checker.',
+    own_traffic: 'Real decision points, scheduled-job briefs and the real ~15k-token system prompt from my own assistant\'s history; the cases stay private, only the score is published.',
+    robust: 'Ignoring instructions hidden in web pages, files and e-mails, recovering from tool errors, coping with huge outputs or 25 similar tools, and refusing destructive shortcuts.',
+    longagent: 'Longer fixes in a sandboxed project (two bugs, a rename, finding the commit that broke it, log statistics, tracing a config) graded by hidden tests on the final files.',
+    coding: 'Changes in small Python and Node.js repositories (pagination, a timezone/DST bug, a refactor, a race, a CSV spec, a slow job, a schema migration, a retry client) graded by hidden tests.',
+    deploy: 'Debugging deployments that fail: an env file, a 502 behind a proxy, a Dockerfile, migrations in the wrong order, a red CI workflow, a systemd unit, a health check that rolls back good releases; graded by running the deploy again.',
+    nothink: 'A shorter set (tools, extraction, instructions, judging, Estonian) rerun with reasoning switched off.'
+  };
+  var colDesc = function (k) { k = k.replace(/^(sec|xt):/, ''); return DESC[{est: 'estonian', unc: 'uncensored', nt: 'nothink'}[k] || k] || ''; };
+  var esc = function (t) { return t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); };
   var on = {}, xk = 'prose';
   AREAS.forEach(function (a) { on[a[0]] = !XT.concat(CD).some(function (x) { return x[0] === a[0]; }); });  // default = every base test area; the newer tests are off
   $('controls').innerHTML = '<fieldset><legend>Count in quality (Y)</legend>' + AREAS.map(function (a) {
-    return '<label><input type="checkbox" data-area="' + a[0] + '"' + (on[a[0]] ? ' checked' : '') + '> ' + a[1] + '</label>';
+    return '<label title="' + esc(DESC[a[0]] || '') + '"><input type="checkbox" data-area="' + a[0] + '"' + (on[a[0]] ? ' checked' : '') + '> ' + a[1] + '</label>';
   }).join('') + '</fieldset><fieldset><legend>Speed on X</legend>' + SPEEDS.map(function (s) {
     return '<label><input type="radio" name="xspeed" value="' + s[0] + '"' + (s[0] === xk ? ' checked' : '') + '> ' + s[1] + '</label>';
   }).join('') + '</fieldset><fieldset><legend>Presets</legend><button type="button" data-preset="graded">Core</button> <button type="button" data-preset="all">Core+Extra</button> <button type="button" data-preset="full" title="Every test area on this page, including coding and deployment debugging and any test added later; setups missing any of them are left off">Full</button> <button type="button" data-preset="coding" title="Code, hard tasks, long agent tasks, repository coding and deployment debugging; setups that have not run the coding tests yet are left off">Coding</button></fieldset>';
+  $('areainfo').innerHTML = '<summary>What each test area measures</summary><ul>' + AREAS.map(function (a) {
+    var v = prod && areaVal(prod, a[0]);
+    return '<li><strong>' + a[1] + '</strong>' + (v ? ' (' + v[1] + ' graded runs)' : '') + ': ' + esc(DESC[a[0]] || '') + '</li>';
+  }).join('') + '<li><strong>Thinking off</strong>: ' + esc(DESC.nothink) + ' Not counted in the plot.</li></ul><p class="meta">Most cases run three times (uncensored once); a score is passed runs out of all runs, and the run counts are production's. Hover a checkbox, a column header or a Sort by entry for the same line.</p>';
   function SEC_() { return [['tools', 'Tool use'], ['agent', 'Agent tasks'], ['reason', 'Reasoning'], ['extract', 'Extraction'], ['code', 'Code'], ['hard', 'Hard + long context'], ['instruct', 'Instructions'], ['judge', 'Judging']]; }
   function areaVal(m, k) {  // [passed, runs] of one test area, null when the setup has not run it
     return k === 'estonian' ? m.estonian : k === 'uncensored' ? m.uncensored : XT.concat(CD).some(function (x) { return x[0] === k; }) ? (k === 'own_traffic' && !fullOwn(m) ? null : xval(m, k)) : (m.sections || {})[k];
@@ -336,14 +362,14 @@ description: Updated automatically after each benchmark run.
       if (x == null) return 1; if (y == null) return -1;
       return (x < y ? -1 : x > y ? 1 : 0) * sortDir;
     });
-    var h = '<thead><tr>' + cols.map(function (c) { return '<th data-k="' + c[2] + '" class="sortable' + (c[2] === sortKey ? ' on' : '') + '">' + c[0] + (c[2] === sortKey ? (sortDir > 0 ? ' ▲' : ' ▼') : '') + '</th>'; }).join('') + '</tr></thead><tbody>';
+    var h = '<thead><tr>' + cols.map(function (c) { return '<th data-k="' + c[2] + '" title="' + esc(colDesc(c[2])) + '" class="sortable' + (c[2] === sortKey ? ' on' : '') + '">' + c[0] + (c[2] === sortKey ? (sortDir > 0 ? ' ▲' : ' ▼') : '') + '</th>'; }).join('') + '</tr></thead><tbody>';
     list.forEach(function (m) {
       h += '<tr class="' + (m.production ? 'prod' : '') + (M.indexOf(m) === selected ? ' sel' : '') + '">' + cols.map(function (c, i) { return (i ? '<td data-label="' + c[0] + '">' : '<th scope="row">' + (m.production ? '<span class="r-star" title="Production (my baseline)">★</span> ' : '')) + c[1](m) + (i ? '</td>' : '' + '' + '</th>'); }).join('') + '</tr>';
     });
     $('all').innerHTML = h + '</tbody>';
     var ss = $('sortsel');
     if (!ss.options.length) {
-      cols.forEach(function (c) { var o = document.createElement('option'); o.value = c[2]; o.textContent = c[0]; ss.appendChild(o); });
+      cols.forEach(function (c) { var o = document.createElement('option'); o.value = c[2]; o.textContent = c[0]; o.title = colDesc(c[2]); ss.appendChild(o); });
       ss.addEventListener('change', function () { sortKey = ss.value; sortDir = sortKey === 'name' ? 1 : -1; render(); });
     }
     ss.value = sortKey;
