@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-07 17:17 UTC",
+ "generated": "2026-12-07 19:15 UTC",
  "suite": "2026-10-18",
  "graded_cases": 246,
  "older_suite_runs": 0,
@@ -2869,6 +2869,14 @@
     "longagent": [
      21,
      21
+    ],
+    "coding": [
+     25,
+     27
+    ],
+    "deploy": [
+     20,
+     21
     ]
    },
    "own_traffic": [
@@ -2893,6 +2901,8 @@
     "estonian_free": "v1",
     "robust": "v1",
     "longagent": "v1",
+    "coding": "v2",
+    "deploy": "v1",
     "replay": "v2",
     "cron_replay": "v1",
     "ctx": "v2"
