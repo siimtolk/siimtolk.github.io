@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-07 19:15 UTC",
+ "generated": "2026-12-07 19:54 UTC",
  "suite": "2026-10-18",
  "graded_cases": 246,
  "older_suite_runs": 0,
@@ -581,6 +581,14 @@
     "longagent": [
      19,
      21
+    ],
+    "coding": [
+     21,
+     27
+    ],
+    "deploy": [
+     14,
+     21
     ]
    },
    "own_traffic": [
@@ -605,11 +613,13 @@
     "estonian_free": "v1",
     "robust": "v1",
     "longagent": "v1",
+    "coding": "v2",
+    "deploy": "v1",
     "replay": "v2",
     "cron_replay": "v1",
     "ctx": "v2"
    },
-   "minutes": 80.1,
+   "minutes": 108.5,
    "prose": 109.0,
    "tool_json": 207.3,
    "prompt_30k": 3249.9,
