@@ -70,18 +70,22 @@ description: Updated automatically after each benchmark run.
   function fullSet(m) {  // every test area on the page (AREAS), as the Full preset: new areas count automatically
     var ok = 0, n = 0, gap = false;
     AREAS.forEach(function (a) { var v = areaVal(m, a[0]); if (!v) gap = true; else { ok += v[0]; n += v[1]; } });
-    return gap || !n ? '– (not all tests run)' : f1(100 * ok / n) + '% (' + ok + '/' + n + ')';
+    return gap || !n ? null : {ok: ok, n: n, pct: 100 * ok / n};
   }
   var selected = null;
   var newest = P.slice().sort(function (a, b) { return a.started < b.started ? 1 : -1; })[0];
   var top = function (f) { return P.slice().sort(function (a, b) { return b[f] - a[f]; })[0]; };
   var bestQ = top('pct'), bestS = top('prose');
+  // every quality tile reports the same way: Grade (core), Full set (every test area, filled in once AREAS exists), speed
+  var TILE = [newest, prod, bestQ, bestS];
+  var qual = function (i) { return 'Grade (core) ' + f1(TILE[i].pct) + '%<br>Full set <span id="fullset' + i + '"></span>'; };
+  var spd = function (m, tail) { return f1(m.prose) + ' TPS · ' + (tail || 'tested ' + m.date); };
   $('tiles').innerHTML = [
     ['Setups tested', P.length, 'on suite ' + D.suite, ''],
-    ['Latest result', newest.short, 'Grade (core) ' + f1(newest.pct) + '%<br>Full set <span id="fullset"></span>', f1(newest.prose) + ' TPS · tested ' + newest.date],
-    ['Production (my baseline)', '<span class="r-star">★</span> ' + prod.short, 'Grade (core) ' + f1(prod.pct) + '%<br>Grade (all) ' + (prod.pct_all == null ? '–' : f1(prod.pct_all) + '%'), f1(prod.prose) + ' TPS · the model I run every day'],
-    ['Highest quality', bestQ.short, f1(bestQ.pct) + '% of graded runs passed', f1(bestQ.prose) + ' TPS'],
-    ['Fastest', bestS.short, f1(bestS.prose) + ' TPS prose', f1(bestS.pct) + '% quality']
+    ['Latest result', newest.short, qual(0), spd(newest)],
+    ['Production (my baseline)', '<span class="r-star">★</span> ' + prod.short, qual(1), spd(prod, 'the model I run every day')],
+    ['Highest quality', bestQ.short, qual(2), spd(bestQ)],
+    ['Fastest', bestS.short, qual(3), spd(bestS)]
   ].map(function (t, i) { return '<div class="r-tile' + (i === 0 ? ' r-count' : '') + '"><div class="r-k">' + t[0] + '</div><div class="r-v">' + t[1] + '</div><div class="r-s">' + t[2] + '</div><div class="r-s r-s2">' + t[3] + '</div></div>'; }).join('');
 
   // chart controls: which test areas count towards quality (Y) and which speed is on X
@@ -97,7 +101,11 @@ description: Updated automatically after each benchmark run.
     ['decode_30k', 'Long, 30k context', 'Generation speed at 30k tokens of context, TPS', 'generation speed with 30k tokens of context'],
     ['decode_90k', 'Long, 90k context', 'Generation speed at 90k tokens of context, TPS', 'generation speed with 90k tokens of context'],
     ['parallel', '2 at once', 'Total generation speed with two simultaneous requests, TPS', 'total speed with two simultaneous requests']];
-  $('fullset').textContent = fullSet(newest);
+  TILE.forEach(function (m, i) {
+    var f = fullSet(m), el = $('fullset' + i);
+    el.textContent = f ? f1(f.pct) + '%' : '–';
+    el.title = f ? f.ok + ' of ' + f.n + ' runs, every test area' : 'not every test area has been run for this setup yet';
+  });
   var DESC = {  // one line per test area: the checkbox and column tooltips and the "What each test area measures" box
     tools: 'Picking the right tool and arguments for everyday requests (weather, timers, lights, calendar, shopping), chaining two or three tools, and answering without a tool when chat or a known fact will do.',
     agent: 'Multi-step tasks on a sandboxed file system: edit a config, fix a bug, find the largest file or duplicates, pick a torrent, use what was said earlier, and admit when a file or search result is missing.',
