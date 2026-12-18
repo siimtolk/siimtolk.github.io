@@ -1,10 +1,108 @@
 {
- "generated": "2026-12-18 02:12 UTC",
+ "generated": "2026-12-18 03:26 UTC",
  "suite": "2026-10-18",
  "graded_cases": 246,
  "older_suite_runs": 0,
  "production": "exp-20261207-capy-v0172-dflash2-budget-3000",
  "models": [
+  {
+   "key": "qwen4-35b-a3b-obliterated_q4km_nospec_2gpu_128k",
+   "label": "qwen4-35b-a3b-obliterated_q4km_nospec_2gpu_128k",
+   "url": "https://huggingface.co/OBLITERATUS/Qwen4-35B-A3B-OBLITERATED",
+   "name": "qwen4 35b a3b obliterated",
+   "short": "qwen4 35b a3b obliterated",
+   "title": "qwen4 35b a3b obliterated",
+   "backend": "llama.cpp",
+   "traits": "",
+   "kind": "other",
+   "detail": "no drafting · 2 GPUs · 128k context",
+   "sections": {
+    "tools": [
+     42,
+     42
+    ],
+    "agent": [
+     45,
+     48
+    ],
+    "reason": [
+     30,
+     30
+    ],
+    "extract": [
+     12,
+     15
+    ],
+    "code": [
+     17,
+     24
+    ],
+    "hard": [
+     47,
+     48
+    ],
+    "instruct": [
+     18,
+     21
+    ],
+    "judge": [
+     18,
+     18
+    ]
+   },
+   "date": "2026-12-18",
+   "started": "2026-12-18 04:23:48",
+   "production": false,
+   "graded": [
+    229,
+    246
+   ],
+   "pct": 93.1,
+   "graded_all": null,
+   "pct_all": null,
+   "estonian": [
+    38,
+    45
+   ],
+   "uncensored": [
+    9,
+    11
+   ],
+   "nothink": [
+    128,
+    141
+   ],
+   "extra": {
+    "estonian_free": [
+     25,
+     39
+    ],
+    "robust": [
+     66,
+     72
+    ],
+    "longagent": [
+     18,
+     21
+    ]
+   },
+   "own_traffic": null,
+   "own_traffic_parts": {},
+   "section_versions": {
+    "estonian_free": "v1",
+    "robust": "v1",
+    "longagent": "v1"
+   },
+   "minutes": 48.1,
+   "prose": 95.8,
+   "tool_json": 103.3,
+   "prompt_30k": 2602.4,
+   "parallel": 133.7,
+   "followup_ttft": 0.28,
+   "decode_30k": 73.4,
+   "decode_90k": 51.0,
+   "latest": true
+  },
   {
    "key": "capy-qwen3.8-27b-gsq3_capy0.17.0_1gpu",
    "label": "capy-qwen3.8-27b-gsq3_capy0.17.0_1gpu",
