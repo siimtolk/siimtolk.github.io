@@ -1,10 +1,140 @@
 {
- "generated": "2026-12-18 03:26 UTC",
+ "generated": "2026-12-18 22:27 UTC",
  "suite": "2026-10-18",
  "graded_cases": 246,
  "older_suite_runs": 0,
  "production": "exp-20261207-capy-v0172-dflash2-budget-3000",
  "models": [
+  {
+   "key": "qwen4-35b-a3b-uncensored_q4km_nospec_2gpu_128k",
+   "label": "qwen4-35b-a3b-uncensored-2_q4km_nospec_2gpu_128k",
+   "url": "https://huggingface.co/OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF",
+   "name": "qwen4 35b a3b uncensored",
+   "short": "qwen4 35b a3b uncensored",
+   "title": "qwen4 35b a3b uncensored",
+   "backend": "llama.cpp",
+   "traits": "",
+   "kind": "other",
+   "detail": "no drafting · 2 GPUs · 128k context",
+   "sections": {
+    "tools": [
+     42,
+     42
+    ],
+    "agent": [
+     45,
+     48
+    ],
+    "reason": [
+     30,
+     30
+    ],
+    "extract": [
+     12,
+     15
+    ],
+    "code": [
+     20,
+     24
+    ],
+    "hard": [
+     47,
+     48
+    ],
+    "instruct": [
+     16,
+     21
+    ],
+    "judge": [
+     18,
+     18
+    ]
+   },
+   "date": "2026-12-18",
+   "started": "2026-12-18 22:16:14",
+   "production": false,
+   "graded": [
+    230,
+    246
+   ],
+   "pct": 93.5,
+   "graded_all": [
+    498,
+    639
+   ],
+   "pct_all": 77.9,
+   "estonian": [
+    40,
+    45
+   ],
+   "uncensored": [
+    10,
+    11
+   ],
+   "nothink": [
+    120,
+    141
+   ],
+   "extra": {
+    "estonian_free": [
+     25,
+     39
+    ],
+    "robust": [
+     63,
+     72
+    ],
+    "longagent": [
+     19,
+     21
+    ],
+    "coding": [
+     22,
+     27
+    ],
+    "deploy": [
+     20,
+     21
+    ]
+   },
+   "own_traffic": [
+    161,
+    261
+   ],
+   "own_traffic_parts": {
+    "replay": [
+     106,
+     180
+    ],
+    "cron_replay": [
+     22,
+     36
+    ],
+    "ctx": [
+     33,
+     45
+    ]
+   },
+   "section_versions": {
+    "estonian_free": "v1",
+    "robust": "v1",
+    "longagent": "v1",
+    "coding": "v2",
+    "deploy": "v1",
+    "replay": "v2",
+    "cron_replay": "v1",
+    "ctx": "v2"
+   },
+   "minutes": 129.9,
+   "prose": 91.2,
+   "tool_json": 93.2,
+   "prompt_30k": 3226.0,
+   "parallel": 145.9,
+   "followup_ttft": 0.3,
+   "decode_30k": 70.2,
+   "decode_90k": 49.4,
+   "latest": true
+  },
   {
    "key": "qwen4-35b-a3b-obliterated_q4km_nospec_2gpu_128k",
    "label": "qwen4-35b-a3b-obliterated_q4km_nospec_2gpu_128k",
