@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-17 03:26 UTC",
+ "generated": "2026-12-18 00:12 UTC",
  "suite": "2026-10-18",
  "graded_cases": 246,
  "older_suite_runs": 0,
@@ -34,7 +34,7 @@
      15
     ],
     "code": [
-     0,
+     21,
      24
     ],
     "hard": [
@@ -50,19 +50,19 @@
      18
     ]
    },
-   "date": "2026-12-17",
-   "started": "2026-12-17 03:40:34",
+   "date": "2026-12-18",
+   "started": "2026-12-18 01:17:43",
    "production": false,
    "graded": [
-    211,
+    232,
     246
    ],
-   "pct": 85.8,
+   "pct": 94.3,
    "graded_all": [
-    455,
+    495,
     639
    ],
-   "pct_all": 71.2,
+   "pct_all": 77.5,
    "estonian": [
     39,
     45
@@ -85,7 +85,15 @@
      72
     ],
     "longagent": [
-     0,
+     19,
+     21
+    ],
+    "coding": [
+     14,
+     27
+    ],
+    "deploy": [
+     16,
      21
     ]
    },
@@ -111,11 +119,13 @@
     "estonian_free": "v1",
     "robust": "v1",
     "longagent": "v1",
+    "coding": "v2",
+    "deploy": "v1",
     "replay": "v2",
     "cron_replay": "v1",
     "ctx": "v2"
    },
-   "minutes": 87.7,
+   "minutes": 141.5,
    "prose": 85.4,
    "tool_json": 87.1,
    "prompt_30k": 3309.7,
