@@ -1,10 +1,140 @@
 {
- "generated": "2026-12-20 09:52 UTC",
+ "generated": "2026-12-21 03:12 UTC",
  "suite": "2026-10-18",
  "graded_cases": 246,
  "older_suite_runs": 0,
  "production": "exp-20261207-capy-v0172-dflash2-budget-3000",
  "models": [
+  {
+   "key": "qwen4-35b-a3b-swift-deepseekv4.1-flash_q4km_nospec_2gpu_128k",
+   "label": "qwen4-35b-a3b-swift-deepseekv4.1-flash_q4km_nospec_2gpu_128k",
+   "url": "https://huggingface.co/jadaspecialist/Qwen4-35B-A3B-Swift-DeepSeekV4.1-FLASH-1214-Distill-Uncensored-Q8_0-BF16PLE",
+   "name": "qwen4 35b a3b swift deepseekv4.1 flash",
+   "short": "qwen4 35b a3b swift deepseekv4.1 flash",
+   "title": "qwen4 35b a3b swift deepseekv4.1 flash",
+   "backend": "llama.cpp",
+   "traits": "",
+   "kind": "other",
+   "detail": "no drafting · 2 GPUs · 128k context",
+   "sections": {
+    "tools": [
+     42,
+     42
+    ],
+    "agent": [
+     43,
+     48
+    ],
+    "reason": [
+     30,
+     30
+    ],
+    "extract": [
+     11,
+     15
+    ],
+    "code": [
+     19,
+     24
+    ],
+    "hard": [
+     46,
+     48
+    ],
+    "instruct": [
+     17,
+     21
+    ],
+    "judge": [
+     18,
+     18
+    ]
+   },
+   "date": "2026-12-21",
+   "started": "2026-12-21 01:16:21",
+   "production": false,
+   "graded": [
+    226,
+    246
+   ],
+   "pct": 91.9,
+   "graded_all": [
+    483,
+    639
+   ],
+   "pct_all": 75.6,
+   "estonian": [
+    39,
+    45
+   ],
+   "uncensored": [
+    11,
+    11
+   ],
+   "nothink": [
+    121,
+    141
+   ],
+   "extra": {
+    "estonian_free": [
+     21,
+     39
+    ],
+    "robust": [
+     65,
+     72
+    ],
+    "longagent": [
+     18,
+     21
+    ],
+    "coding": [
+     19,
+     27
+    ],
+    "deploy": [
+     18,
+     21
+    ]
+   },
+   "own_traffic": [
+    153,
+    261
+   ],
+   "own_traffic_parts": {
+    "replay": [
+     98,
+     180
+    ],
+    "cron_replay": [
+     26,
+     36
+    ],
+    "ctx": [
+     29,
+     45
+    ]
+   },
+   "section_versions": {
+    "estonian_free": "v1",
+    "robust": "v1",
+    "longagent": "v1",
+    "coding": "v2",
+    "deploy": "v1",
+    "replay": "v2",
+    "cron_replay": "v1",
+    "ctx": "v2"
+   },
+   "minutes": 235.3,
+   "prose": 55.6,
+   "tool_json": 56.0,
+   "prompt_30k": 676.6,
+   "parallel": 70.6,
+   "followup_ttft": 0.46,
+   "decode_30k": 46.2,
+   "decode_90k": 35.5,
+   "latest": true
+  },
   {
    "key": "qwen4-35b-a3b-uncensored_q4km_nospec_2gpu_128k",
    "label": "qwen4-35b-a3b-uncensored-2_q4km_nospec_2gpu_128k",
