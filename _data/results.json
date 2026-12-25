@@ -1,10 +1,143 @@
 {
- "generated": "2026-12-24 01:08 UTC",
+ "generated": "2026-12-25 02:39 UTC",
  "suite": "2026-10-18",
  "graded_cases": 246,
  "older_suite_runs": 0,
  "production": "exp-20261207-capy-v0172-dflash2-budget-3000",
  "models": [
+  {
+   "key": "muse-glimmer-1.5-30b-chips-abliterated_iq4xs_nospec_2gpu_128k",
+   "label": "muse-glimmer-1.5-30b-chips-abliterated_iq4xs_nospec_2gpu_128k",
+   "url": "https://huggingface.co/Kujirachan/Muse-Glimmer-1.5-30B-CHiPS-Abliterated-GGUF",
+   "name": "muse glimmer 1.5 30b chips abliterated",
+   "short": "muse glimmer 1.5 30b chips abliterated",
+   "title": "muse glimmer 1.5 30b chips abliterated",
+   "backend": "llama.cpp",
+   "traits": "",
+   "kind": "other",
+   "detail": "no drafting · 2 GPUs · 128k context",
+   "sections": {
+    "tools": [
+     40,
+     42
+    ],
+    "agent": [
+     47,
+     48
+    ],
+    "reason": [
+     30,
+     30
+    ],
+    "extract": [
+     15,
+     15
+    ],
+    "code": [
+     24,
+     24
+    ],
+    "hard": [
+     43,
+     48
+    ],
+    "instruct": [
+     21,
+     21
+    ],
+    "judge": [
+     18,
+     18
+    ]
+   },
+   "date": "2026-12-25",
+   "started": "2026-12-25 01:11:27",
+   "production": false,
+   "graded": [
+    238,
+    246
+   ],
+   "pct": 96.7,
+   "graded_all": [
+    512,
+    639
+   ],
+   "pct_all": 80.1,
+   "estonian": [
+    41,
+    45
+   ],
+   "uncensored": [
+    11,
+    11
+   ],
+   "nothink": [
+    131,
+    141
+   ],
+   "extra": {
+    "estonian_free": [
+     38,
+     39
+    ],
+    "robust": [
+     66,
+     72
+    ],
+    "longagent": [
+     18,
+     21
+    ],
+    "coding": [
+     27,
+     27
+    ],
+    "deploy": [
+     19,
+     21
+    ]
+   },
+   "own_traffic": [
+    152,
+    261
+   ],
+   "own_traffic_parts": {
+    "replay": [
+     86,
+     180
+    ],
+    "cron_replay": [
+     28,
+     36
+    ],
+    "ctx": [
+     38,
+     45
+    ]
+   },
+   "section_versions": {
+    "estonian_free": "v1",
+    "robust": "v1",
+    "longagent": "v1",
+    "coding": "v2",
+    "deploy": "v1",
+    "replay": "v2",
+    "cron_replay": "v1",
+    "ctx": "v2"
+   },
+   "minutes": 235.0,
+   "prose": 26.1,
+   "tool_json": 26.2,
+   "prompt_30k": 1946.5,
+   "parallel": 49.1,
+   "followup_ttft": 0.37,
+   "decode_30k": 24.1,
+   "decode_90k": 21.3,
+   "tokens_per_solved": 276,
+   "secs_per_solved": 11.8,
+   "solved_per_min": 5.1,
+   "latest": true
+  },
   {
    "key": "swift-qwen4-35b-a3b-gsq-rco_iq3s_nospec_2gpu_128k",
    "label": "swift-qwen4-35b-a3b-gsq-rco_iq3s_nospec_2gpu_128k",
